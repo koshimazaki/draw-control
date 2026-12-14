@@ -53,7 +53,7 @@ const LIMIT = {
   hits: 512, scan: 10_000, text: 2000, phrase: 300, seconds: 3600, subjectY: 30,
 } as const;
 const BANDS = ["low", "mid", "high"] as const;
-const SHAPES = ["glider", "car", "flyer", "pod", "runner"] as const;
+const SHAPES = ["glider", "car", "flyer", "pod", "bare", "runner"] as const;
 const SCENERY = ["none", "scatter", "street", "city"] as const;
 const SIGHT = ["clear", "passes"] as const;
 const TRACK_IDS = Object.keys(TRACKS) as TrackId[];

@@ -6,6 +6,7 @@
  * - car: a box body, a cabin box, four wheels, white headlights at the front;
  * - flyer: a wedge body with short wings and a tail fin, a white nose;
  * - pod: the flyer with its wings and tail fin taken off: the same body, nose and lean;
+ * - bare: the pod without its white nose: nothing white on it at all;
  * - runner: an upright capsule body with a sphere head rigidly on top, a white chest marker.
  * Every part is rigid: nothing bobs or nods to the beat. Only travel, holds, jumps and spins
  * move it, and it leans into turns (state.root.bank). Pure function of the frame state.
@@ -14,7 +15,7 @@ import * as THREE from "three";
 import type { FrameState } from "@motion-studio/core/internal";
 import type { Character } from "./types";
 
-export type FigureShape = "glider" | "car" | "flyer" | "pod" | "runner";
+export type FigureShape = "glider" | "car" | "flyer" | "pod" | "bare" | "runner";
 /** The guide's fixed colour coding (README "Draw Control"): orange figure, white front. */
 export const GLIDER_COLOURS = { body: 0xff6a13, front: 0xffffff } as const;
 /** Proportions of the default shape, metres. */
@@ -61,6 +62,11 @@ function build(shape: FigureShape, g: THREE.Group, m: Mats) {
   if (shape === "pod") {
     // The flyer's body and nose alone: nothing that reads as a wing, tailplane or fin.
     g.add(flyerBody(m), flyerNose(m));
+    return;
+  }
+  if (shape === "bare") {
+    // The pod's body alone, with no white nose: tests whether a video model copies the marker.
+    g.add(flyerBody(m));
     return;
   }
   if (shape === "flyer") {

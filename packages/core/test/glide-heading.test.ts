@@ -126,6 +126,13 @@ describe("the glider turns and leans smoothly along a drawn path", () => {
     expect(m.bankMax).toBeGreaterThanOrEqual(15);
   });
 
+  it("the bare figure (the pod without its white nose) travels, turns and leans exactly as the pod does", () => {
+    const action = `walk on path ${S_CURVE} corners 0.5 lock kick 0.8`;
+    const bare = flyer(action, "bare");
+    expect(bare.figure?.shape).toBe("bare");
+    expect(measure(bare).roots).toEqual(measure(flyer(action, "pod")).roots);
+  });
+
   it("the camera's subject turns with the figure, not with the path's points", () => {
     const r = flyer(`walk on path ${S_CURVE} corners 0.5 lock kick 0.8`), m = measure(r);
     for (let n = 0; n < m.roots.length; n += 5) expect(subjectAt(r, frameAt(r, n, track()).beat, track()).heading).toBeCloseTo(m.roots[n].yawRadians, 9);
