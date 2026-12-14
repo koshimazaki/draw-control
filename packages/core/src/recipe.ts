@@ -136,7 +136,7 @@ export type Recipe = {
   shot?: ShotDescription;
 };
 export type SceneryBox = { x: number; z: number; w: number; d: number; h: number; yaw?: number };
-export const FIGURE_SHAPES = ["glider", "car", "flyer", "runner"] as const;
+export const FIGURE_SHAPES = ["glider", "car", "flyer", "pod", "runner"] as const;
 export type FigureShape = (typeof FIGURE_SHAPES)[number];
 /**
  * The longest shot texts, in characters. The composed prompt (these plus the legend, the reference and camera

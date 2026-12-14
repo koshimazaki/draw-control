@@ -73,7 +73,7 @@ export function lockClause(s: CameraSegment): string {
   return s.onHit === "punch" ? `punching in on each ${hit}` : `its move pausing on each ${hit}`;
 }
 
-const BASE_WORD = { glider: "base", car: "wheels", flyer: "underside", runner: "feet" } as const;
+const BASE_WORD = { glider: "base", car: "wheels", flyer: "underside", pod: "underside", runner: "feet" } as const;
 const m1 = (x: number) => `${r1(x)} m`;
 
 /**
@@ -120,7 +120,7 @@ export function cameraClause(s: CameraSegment, r: Recipe, prev?: CameraSegment):
   return s.cut ? `cut: ${text}` : text;
 }
 
-const TRAVEL_VERB = { glider: "glides", car: "drives", flyer: "flies", runner: "runs" } as const;
+const TRAVEL_VERB = { glider: "glides", car: "drives", flyer: "flies", pod: "flies", runner: "runs" } as const;
 type Event = { beat: number; text: string };
 const ACCENT_VERB: Record<string, string> = { jump: "it jumps", spin: "it spins", hit: "it strikes a pose", point: "it points", nod: "it nods" };
 

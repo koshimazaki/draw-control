@@ -5,6 +5,7 @@
  * - glider: a square pyramid with a sphere above it (the default);
  * - car: a box body, a cabin box, four wheels, white headlights at the front;
  * - flyer: a wedge body with short wings and a tail fin, a white nose;
+ * - pod: the flyer with its wings and tail fin taken off: the same body, nose and lean;
  * - runner: an upright capsule body with a sphere head rigidly on top, a white chest marker.
  * Every part is rigid: nothing bobs or nods to the beat. Only travel, holds, jumps and spins
  * move it, and it leans into turns (state.root.bank). Pure function of the frame state.
@@ -13,7 +14,7 @@ import * as THREE from "three";
 import type { FrameState } from "@motion-studio/core/internal";
 import type { Character } from "./types";
 
-export type FigureShape = "glider" | "car" | "flyer" | "runner";
+export type FigureShape = "glider" | "car" | "flyer" | "pod" | "runner";
 /** The guide's fixed colour coding (README "Draw Control"): orange figure, white front. */
 export const GLIDER_COLOURS = { body: 0xff6a13, front: 0xffffff } as const;
 /** Proportions of the default shape, metres. */
@@ -34,6 +35,16 @@ function pyramid(half: number, height: number): THREE.BufferGeometry {
 type Mats = { body: THREE.MeshStandardMaterial; head: THREE.MeshStandardMaterial; front: THREE.MeshStandardMaterial };
 const mesh = (geo: THREE.BufferGeometry, mat: THREE.Material | THREE.Material[], x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); return m; };
 
+/** The flyer's tapered body: lathed, nose forward, flattened (shared by the flyer and the pod). */
+function flyerBody(m: Mats) {
+  const profile = [[0.001, 1.75], [0.16, 1.45], [0.36, 0.7], [0.44, 0], [0.4, -0.8], [0.26, -1.45], [0.12, -1.6]].map(([r, y]) => new THREE.Vector2(r, y));
+  const body = new THREE.LatheGeometry(profile, 14);
+  body.rotateX(Math.PI / 2); body.scale(1.35, 0.55, 1);
+  return mesh(body, m.body, 0, 1.2, 0);
+}
+/** The flyer's white nose marker. */
+const flyerNose = (m: Mats) => mesh(new THREE.SphereGeometry(0.12, 16, 12), m.front, 0, 1.2, 1.7);
+
 /** Build one shape into `g` (facing +Z, standing on y = 0). */
 function build(shape: FigureShape, g: THREE.Group, m: Mats) {
   if (shape === "car") {
@@ -47,12 +58,14 @@ function build(shape: FigureShape, g: THREE.Group, m: Mats) {
     for (const x of [-0.6, 0.6]) g.add(mesh(new THREE.BoxGeometry(0.4, 0.16, 0.05), m.front, x, 0.65, 2.11));
     return;
   }
+  if (shape === "pod") {
+    // The flyer's body and nose alone: nothing that reads as a wing, tailplane or fin.
+    g.add(flyerBody(m), flyerNose(m));
+    return;
+  }
   if (shape === "flyer") {
     // A tapered body (lathed, nose forward, flattened), short swept wings, a swept tail fin and a white nose.
-    const profile = [[0.001, 1.75], [0.16, 1.45], [0.36, 0.7], [0.44, 0], [0.4, -0.8], [0.26, -1.45], [0.12, -1.6]].map(([r, y]) => new THREE.Vector2(r, y));
-    const body = new THREE.LatheGeometry(profile, 14);
-    body.rotateX(Math.PI / 2); body.scale(1.35, 0.55, 1);
-    g.add(mesh(body, m.body, 0, 1.2, 0));
+    g.add(flyerBody(m));
     const wing = (side: number) => {
       const sh = new THREE.Shape([new THREE.Vector2(0.35, 0.5), new THREE.Vector2(1.9, -0.55), new THREE.Vector2(1.9, -0.85), new THREE.Vector2(0.35, -0.75)].map(v => new THREE.Vector2(v.x * side, v.y)));
       const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: false });
@@ -63,7 +76,7 @@ function build(shape: FigureShape, g: THREE.Group, m: Mats) {
     const fin = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-0.7, 0), new THREE.Vector2(-1.55, 0.7), new THREE.Vector2(-1.65, 0.7), new THREE.Vector2(-1.5, 0)]), { depth: 0.05, bevelEnabled: false });
     fin.rotateY(-Math.PI / 2);
     g.add(mesh(fin, m.head, 0.025, 1.3, 0));
-    g.add(mesh(new THREE.SphereGeometry(0.12, 16, 12), m.front, 0, 1.2, 1.7));
+    g.add(flyerNose(m));
     return;
   }
   if (shape === "runner") {
