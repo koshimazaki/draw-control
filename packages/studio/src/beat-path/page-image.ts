@@ -26,7 +26,7 @@ type Deps = {
   store: RefStore; runs: Run[]; renderGallery(): void;
   fakeFetch(image: () => string): unknown;
   /** The fetch for a run, wrapped so the run log keeps its task id (the fake one in the local preview). */
-  logged(inner: unknown, model: string, local: boolean): unknown;
+  logged(inner: unknown, model: string, local: boolean, slot: string): unknown;
   setExtra(f: () => { label: string; take(got: { blob: Blob | string; source: RefSource }): void } | null): void;
   say(text: string): void;
 };
@@ -185,7 +185,7 @@ export function bindImages(d: Deps) {
         key: d.key()?.connected ? d.key() : "local-preview-key-0000000000000000",
         confirm: (cq: CostQuestion) => d.ask("Generate this image?", imageCostText(cq, local ? " Local preview: nothing is sent and nothing is charged." : ""), "Generate", signal),
         onProgress: (g: { message: string }) => { note.textContent = g.message; },
-        fetch: d.logged(local ? d.fakeFetch(() => fakeImage) : null, m.name, local),
+        fetch: d.logged(local ? d.fakeFetch(() => fakeImage) : null, m.name, local, slot),
         ...(local ? { poll: { initialDelayMs: 100, intervalMs: 100, maxIntervalMs: 200 } } : {}),
       });
       // The image as a Blob for the store; if the browser may not fetch it (CORS), keep its URL: an image model takes

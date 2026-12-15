@@ -3,56 +3,480 @@
   "clips": {
     "flyer": {
       "kling-4": {
-        "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/224d7eae.mp4",
+        "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/archive-224d7eae.mp4",
         "prompt": "an unbranded flying car, sleek and low (the orange figure; white marks its nose), a futuristic city at night, neon signs on tall towers, light rain on empty streets, it flies down the avenue, turns left into a narrow gap between the towers and comes down to land between the buildings",
-        "seconds": 14
+        "seconds": 14,
+        "review": "Radek’s review: strongest match to the drawn movement.",
+        "poster": "published/archive-224d7eae.jpg",
+        "inComparison": true
       },
       "seedance-2.5": {
-        "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/febe9cb1.mp4",
+        "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/archive-febe9cb1.mp4",
         "prompt": "an unbranded flying car, sleek and low (the orange figure; white marks its nose), a futuristic city at night, neon signs on tall towers, light rain on empty streets, it flies down the avenue, turns left into a narrow gap between the towers and comes down to land between the buildings",
-        "seconds": 14
+        "seconds": 14,
+        "review": "Radek’s review: the most natural, cinematic flight.",
+        "poster": "published/archive-febe9cb1.jpg",
+        "inComparison": true
       },
-      "h3": {
-        "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/ecc3166d.mp4",
-        "prompt": "an unbranded flying car, sleek and low (the orange figure; white marks its nose), a futuristic city at night, neon signs on tall towers, light rain on empty streets, it flies down the avenue, turns left into a narrow gap between the towers and comes down to land between the buildings",
-        "seconds": 14
-      }
+      "h3": [
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/archive-ecc3166d.mp4",
+          "prompt": "an unbranded flying car, sleek and low (the orange figure; white marks its nose), a futuristic city at night, neon signs on tall towers, light rain on empty streets, it flies down the avenue, turns left into a narrow gap between the towers and comes down to land between the buildings",
+          "seconds": 14,
+          "review": "Radek’s review: the car loses the intended path.",
+          "poster": "published/archive-ecc3166d.jpg",
+          "takeLabel": "Original · 768p archive"
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/r2-flyer-minimax-1.mp4",
+          "prompt": "an unbranded flying car, sleek and low (the orange figure; white marks its nose), a futuristic city at night, neon signs on tall towers, light rain on empty streets, it flies down the avenue, turns left into a narrow gap between the towers and comes down to land between the buildings\n\nUse the first image for the car and the second for the city. Match the reference video camera, orientation, movement and timing. Carry the exact music embedded in that video. Keep the single car in view as it turns left between the towers and lands.",
+          "seconds": 14.4,
+          "costUsd": 3.64,
+          "takeLabel": "Round 2 · 1 · 1440p",
+          "poster": "published/r2-flyer-minimax-1.jpg",
+          "inComparison": true,
+          "review": "Keeps the car visible through the bank, then pitches to a front view. The overhead landing from the guide is lost."
+        }
+      ],
+      "flux-3.1-video": [
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/flyer-flux-3.1.mp4",
+          "prompt": "an unbranded flying car, sleek and low (the orange figure; white marks its nose), a futuristic city at night, neon signs on tall towers, light rain on empty streets, it flies down the avenue, turns left into a narrow gap between the towers and comes down to land between the buildings",
+          "costUsd": 1.725,
+          "seconds": 14,
+          "takeLabel": "Original · 1080p",
+          "review": "Radek’s review: the car turns through a full rotation as it moves.",
+          "poster": "published/flyer-flux-3.1.jpg"
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/flyer-flux-earlier.mp4",
+          "prompt": "Use image 1 for the flying car's shape, proportions and surface details. Use image 2 for the neon avenue, rain and lighting. Follow video 1 for the camera path, framing, timing and the car's movement. The orange stand-in marks the car, its white tip marks the nose, and the grey blocks mark buildings. Use audio 1 as the soundtrack and time the short camera push to its kick. Start with a three-quarter view down the avenue, push briefly as the car passes the first towers, then drop behind as it banks left into the gap. Rise overhead and push in as the car descends to land. Keep the car recognisable throughout one continuous shot.",
+          "seconds": 15,
+          "costUsd": 0.975,
+          "takeLabel": "Earlier test · 720p",
+          "poster": "published/flyer-flux-earlier.jpg"
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/r2-flyer-flux-1.mp4",
+          "prompt": "an unbranded flying car, sleek and low (the orange figure; white marks its nose), a futuristic city at night, neon signs on tall towers, light rain on empty streets, it flies down the avenue, turns left into a narrow gap between the towers and comes down to land between the buildings\n\nUse image 1 for the subject and image 2 for the setting. Video 1 controls the camera, direction of travel and timing. Preserve the exact music and rhythm of audio 1. A single car maintains forward flight. The white nose leads the direction of travel throughout. It makes one left turn and descends nose first. Keep its heading steady as the camera moves behind and above it. No spin or full rotation.",
+          "seconds": 14.0,
+          "costUsd": 1.61,
+          "takeLabel": "Retry 1 · 1080p",
+          "poster": "published/r2-flyer-flux-1.jpg",
+          "review": "At 5 s the grille faces the camera. The shot swings past the side before the overhead view."
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/r2-flyer-flux-2.mp4",
+          "prompt": "an unbranded flying car, sleek and low (the orange figure; white marks its nose), a futuristic city at night, neon signs on tall towers, light rain on empty streets, it flies down the avenue, turns left into a narrow gap between the towers and comes down to land between the buildings\n\nUse image 1 for the subject and image 2 for the setting. Video 1 controls the camera, direction of travel and timing. Preserve the exact music and rhythm of audio 1. A single car maintains forward flight. The white nose leads the direction of travel throughout. It makes one left turn and descends nose first. Keep its heading steady as the camera moves behind and above it. No spin or full rotation.",
+          "seconds": 14.0,
+          "costUsd": 1.61,
+          "takeLabel": "Retry 2 · 1080p",
+          "poster": "published/r2-flyer-flux-2.jpg",
+          "review": "Selected for the comparison cut. The taillights stay in view through the bank at 5–8 s, then the camera rises over the car.",
+          "inComparison": true
+        }
+      ],
+      "happywan": [
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/happywan-flyer.mp4",
+          "poster": "published/happywan-flyer.jpg",
+          "prompt": "an unbranded flying car, sleek and low (the orange figure; white marks its nose), a futuristic city at night, neon signs on tall towers, light rain on empty streets, it flies down the avenue, turns left into a narrow gap between the towers and comes down to land between the buildings\n\nUse image 1 for the subject and image 2 for the setting. Video 1 controls the camera, direction of travel and timing. Preserve the exact music and rhythm of audio 1. A single car maintains forward flight. The white nose leads the direction of travel throughout. It makes one left turn and descends nose first. Keep its heading steady as the camera moves behind and above it. No spin or full rotation.",
+          "seconds": 14.0,
+          "costUsd": 5.8083,
+          "takeLabel": "Take 1 · 1080p",
+          "inComparison": true
+        }
+      ],
+      "kling-4.5-preview": [
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/kling45-flyer.mp4",
+          "poster": "published/kling45-flyer.jpg",
+          "prompt": "Begin exactly at <<<image_1>>> and continue as one unbroken shot. A sleek, low, unbranded flying car flies down a neon-lit avenue in a futuristic city at night under light rain. Track it from a high three-quarter angle, briefly push in around 3.4 seconds, then drop directly behind it around 4.5 seconds. Follow the car as it banks left through a narrow gap between the towers. Move overhead in the final third and push in as the car descends to land between the buildings. Keep the flying car's shape consistent throughout. No cuts.",
+          "seconds": 14,
+          "costUsd": 3.444,
+          "takeLabel": "First try · 1080p",
+          "inComparison": true,
+          "review": "Made from the setting image and a written camera move: this model takes no guide video."
+        }
+      ]
     },
     "runner": {
-      "kling-4": {
-        "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/316c556f.mp4",
-        "prompt": "",
-        "seconds": 12
-      },
+      "kling-4": [
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/archive-316c556f.mp4",
+          "prompt": "",
+          "seconds": 12,
+          "poster": "published/archive-316c556f.jpg",
+          "inComparison": true
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/archive-ea43cecf.mp4",
+          "prompt": "",
+          "seconds": 11,
+          "subject": "skater",
+          "refs": {
+            "character": "published/skater-character.jpg",
+            "environment": "published/skater-environment.jpg"
+          },
+          "shot": {
+            "subject": "an anime-style skateboarder in a loose hoodie and sneakers, drawn with clean outlines and flat colours (the orange figure; white marks the chest)",
+            "environment": "an anime city street in the afternoon, shops and cafés along the pavement, cel-shaded, soft sky",
+            "action": "close on the skateboard's wheels and deck as they push along, then alongside them as they pass behind the shopfronts and show through the gaps, an ollie in a gap, then a high view of the whole street"
+          },
+          "takeLabel": "Archive · selected",
+          "poster": "published/archive-ea43cecf.jpg",
+          "inComparison": true
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/skater-kling-earlier.mp4",
+          "prompt": "",
+          "seconds": 11,
+          "subject": "skater",
+          "refs": {
+            "character": "published/skater-character.jpg",
+            "environment": "published/skater-environment.jpg"
+          },
+          "shot": {
+            "subject": "an anime-style skateboarder in a loose hoodie and sneakers, drawn with clean outlines and flat colours (the orange figure; white marks the chest)",
+            "environment": "an anime city street in the afternoon, shops and cafés along the pavement, cel-shaded, soft sky",
+            "action": "close on the skateboard's wheels and deck as they push along, then alongside them as they pass behind the shopfronts and show through the gaps, an ollie in a gap, then a high view of the whole street"
+          },
+          "takeLabel": "Archive · earlier",
+          "review": "The camera rises to the high view earlier than the guide.",
+          "poster": "published/skater-kling-earlier.jpg"
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/forklift-kling-archive.mp4",
+          "prompt": "",
+          "seconds": 12,
+          "subject": "forklift",
+          "refs": {
+            "character": "published/forklift-character.jpg",
+            "environment": "published/forklift-environment.jpg"
+          },
+          "shot": {
+            "subject": "an industrial forklift carrying a pallet, yellow and black (the orange figure; white marks its front)",
+            "environment": "a car factory floor, the grey blocks are its steel pillars and machines, car bodies on the line, robot arms, overhead lights",
+            "action": "close on its front wheel as it drives along, then alongside it as it passes behind the factory pillars and between the stations, a bump over a floor plate in a gap, then a high view of the whole factory floor"
+          },
+          "takeLabel": "Archive · 720p",
+          "poster": "published/forklift-kling-archive.jpg"
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/r2-forklift-kling-1.mp4",
+          "prompt": "an industrial forklift carrying a pallet, yellow and black (the orange figure; white marks its front), a car factory floor, the grey blocks are its steel pillars and machines, car bodies on the line, robot arms, overhead lights, close on its front wheel as it drives along, then alongside it as it passes behind the factory pillars and between the stations, a bump over a floor plate in a gap, then a high view of the whole factory floor\n\nUse <<<image_1>>> for the forklift, <<<image_2>>> for the factory, and <<<video_1>>> for the camera, forklift movement and original music timing. Hold the final high view for the remaining time.",
+          "seconds": 14.0,
+          "costUsd": 3.948,
+          "takeLabel": "Round 2 · 1 · 1080p",
+          "shot": {
+            "subject": "an industrial forklift carrying a pallet, yellow and black (the orange figure; white marks its front)",
+            "environment": "a car factory floor, the grey blocks are its steel pillars and machines, car bodies on the line, robot arms, overhead lights",
+            "action": "close on its front wheel as it drives along, then alongside it as it passes behind the factory pillars and between the stations, a bump over a floor plate in a gap, then a high view of the whole factory floor"
+          },
+          "subject": "forklift",
+          "refs": {
+            "character": "published/forklift-character.jpg",
+            "environment": "published/forklift-environment.jpg"
+          },
+          "poster": "published/r2-forklift-kling-1.jpg",
+          "review": "The wheel close-up gives way to side tracking behind the pillars. The overhead finish reveals the factory floor.",
+          "inComparison": true
+        }
+      ],
       "seedance-2.5": [
         {
-          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/467386d7.mp4",
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/r2-runner-seedance-1.mp4",
+          "prompt": "a young woman running, athletic, in black running kit and white trainers, shot like a running-shoe advert (the orange figure; white marks her chest), a New York street in the morning, shops and cafés along the pavement, yellow cabs, shot on film with visible grain, close on her trainers as she runs, then alongside her as she passes behind the shopfronts and shows through the gaps, a quick hop over a puddle in a gap, then a high view of the whole street\n\nUse @Image1 for the subject, @Image2 for the setting, @Video1 for camera and subject motion, and @Audio1 for the exact original music and timing. Hold the final high view for the remaining time.",
+          "seconds": 14.0,
+          "costUsd": 9.47953125,
+          "takeLabel": "Round 2 · 1 · 1080p",
+          "poster": "published/r2-runner-seedance-1.jpg",
+          "review": "Starts on the trainers and follows the runner past the shops. By 10 s the wide shot gives the yellow cab more prominence."
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/archive-467386d7.mp4",
           "prompt": "",
           "seconds": 11,
           "refs": {
-            "character": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/skater-character.jpg",
-            "environment": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/skater-environment.jpg"
+            "character": "published/skater-character.jpg",
+            "environment": "published/skater-environment.jpg"
           },
           "subject": "skater",
           "shot": {
             "subject": "an anime-style skateboarder in a loose hoodie and sneakers, drawn with clean outlines and flat colours (the orange figure; white marks the chest)",
             "environment": "an anime city street in the afternoon, shops and cafés along the pavement, cel-shaded, soft sky",
             "action": "close on the skateboard's wheels and deck as they push along, then alongside them as they pass behind the shopfronts and show through the gaps, an ollie in a gap, then a high view of the whole street"
-          }
+          },
+          "poster": "published/archive-467386d7.jpg",
+          "inComparison": true
         },
         {
-          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/cba0b6ba.mp4",
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/archive-cba0b6ba.mp4",
           "prompt": "",
           "seconds": 12,
           "subject": "forklift",
           "refs": {
-            "character": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/forklift-character.jpg",
-            "environment": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/forklift-environment.jpg"
+            "character": "published/forklift-character.jpg",
+            "environment": "published/forklift-environment.jpg"
           },
           "shot": {
             "subject": "an industrial forklift carrying a pallet, yellow and black (the orange figure; white marks its front)",
             "environment": "a car factory floor, the grey blocks are its steel pillars and machines, car bodies on the line, robot arms, overhead lights",
             "action": "close on its front wheel as it drives along, then alongside it as it passes behind the factory pillars and between the stations, a bump over a floor plate in a gap, then a high view of the whole factory floor"
+          },
+          "poster": "published/archive-cba0b6ba.jpg",
+          "inComparison": true
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/r3-runner-seedance-2.mp4",
+          "prompt": "a young woman running, athletic, in black running kit and white trainers, shot like a running-shoe advert (the orange figure; white marks her chest), a New York street in the morning, shops and cafés along the pavement, yellow cabs, shot on film with visible grain, close on her trainers as she runs, then alongside her as she passes behind the shopfronts and shows through the gaps, a quick hop over a puddle in a gap, then a high view of the whole street\n\nUse @Image1 for the subject, @Image2 for the setting, @Video1 for camera and subject motion, and @Audio1 for the exact original music and timing. Hold the final high view for the remaining time.",
+          "seconds": 14.0,
+          "costUsd": 9.47953125,
+          "takeLabel": "Take 2 · 1080p",
+          "poster": "published/r3-runner-seedance-2.jpg",
+          "inComparison": true,
+          "review": "Selected for the clearer runner silhouette. She is visible between the windows near 6.35 s and again at 7.5 s. The shopfront still hides the hop at 6.65 s."
+        }
+      ],
+      "flux-3.1-video": [
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/r2-runner-flux-1.mp4",
+          "prompt": "a young woman running, athletic, in black running kit and white trainers, shot like a running-shoe advert (the orange figure; white marks her chest), a New York street in the morning, shops and cafés along the pavement, yellow cabs, shot on film with visible grain, close on her trainers as she runs, then alongside her as she passes behind the shopfronts and shows through the gaps, a quick hop over a puddle in a gap, then a high view of the whole street\n\nUse image 1 for the subject and image 2 for the setting. Video 1 controls the camera, direction of travel and timing. Preserve the exact music and rhythm of audio 1. Hold the final high view for the remaining time.",
+          "seconds": 14.0,
+          "costUsd": 1.61,
+          "takeLabel": "Round 2 · 1 · 1080p",
+          "poster": "published/r2-runner-flux-1.jpg",
+          "review": "The runner opens side-on. Passing taxis obscure her near the hop before the high street view.",
+          "inComparison": true
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/skater-flux-3.1.mp4",
+          "prompt": "an anime-style skateboarder in a loose hoodie and sneakers, drawn with clean outlines and flat colours (the orange figure; white marks the chest), an anime city street in the afternoon, shops and cafés along the pavement, cel-shaded, soft sky, close on the skateboard's wheels and deck as they push along, then alongside them as they pass behind the shopfronts and show through the gaps, an ollie in a gap, then a high view of the whole street",
+          "costUsd": 1.38,
+          "seconds": 11,
+          "subject": "skater",
+          "refs": {
+            "character": "published/skater-character.jpg",
+            "environment": "published/skater-environment.jpg"
+          },
+          "shot": {
+            "subject": "an anime-style skateboarder in a loose hoodie and sneakers, drawn with clean outlines and flat colours (the orange figure; white marks the chest)",
+            "environment": "an anime city street in the afternoon, shops and cafés along the pavement, cel-shaded, soft sky",
+            "action": "close on the skateboard's wheels and deck as they push along, then alongside them as they pass behind the shopfronts and show through the gaps, an ollie in a gap, then a high view of the whole street"
+          },
+          "review": "Radek’s review: precise placement, with less energy in the skating.",
+          "poster": "published/skater-flux-3.1.jpg",
+          "inComparison": true
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/r2-forklift-flux-1.mp4",
+          "prompt": "an industrial forklift carrying a pallet, yellow and black (the orange figure; white marks its front), a car factory floor, the grey blocks are its steel pillars and machines, car bodies on the line, robot arms, overhead lights, close on its front wheel as it drives along, then alongside it as it passes behind the factory pillars and between the stations, a bump over a floor plate in a gap, then a high view of the whole factory floor\n\nUse image 1 for the subject and image 2 for the setting. Video 1 controls the camera, direction of travel and timing. Preserve the exact music and rhythm of audio 1. Hold the final high view for the remaining time.",
+          "seconds": 14.0,
+          "costUsd": 1.61,
+          "takeLabel": "Round 2 · 1 · 1080p",
+          "shot": {
+            "subject": "an industrial forklift carrying a pallet, yellow and black (the orange figure; white marks its front)",
+            "environment": "a car factory floor, the grey blocks are its steel pillars and machines, car bodies on the line, robot arms, overhead lights",
+            "action": "close on its front wheel as it drives along, then alongside it as it passes behind the factory pillars and between the stations, a bump over a floor plate in a gap, then a high view of the whole factory floor"
+          },
+          "subject": "forklift",
+          "refs": {
+            "character": "published/forklift-character.jpg",
+            "environment": "published/forklift-environment.jpg"
+          },
+          "poster": "published/r2-forklift-flux-1.jpg",
+          "review": "Holds the yellow forklift and pallet across the pillar passes, then rises to the wide factory view.",
+          "inComparison": true
+        }
+      ],
+      "h3": [
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/r2-runner-minimax-1.mp4",
+          "prompt": "a young woman running, athletic, in black running kit and white trainers, shot like a running-shoe advert (the orange figure; white marks her chest), a New York street in the morning, shops and cafés along the pavement, yellow cabs, shot on film with visible grain, close on her trainers as she runs, then alongside her as she passes behind the shopfronts and shows through the gaps, a quick hop over a puddle in a gap, then a high view of the whole street\n\nUse the first image for the subject and the second image for the setting. Follow the reference video camera, subject trajectory and timing. Preserve its original embedded music. Hold the final high view for the remaining time.",
+          "seconds": 14.4,
+          "costUsd": 3.38,
+          "takeLabel": "Round 2 · 1 · 1440p",
+          "poster": "published/r2-runner-minimax-1.jpg",
+          "review": "Holds the trainers in close-up, tracks alongside the runner and cuts wide to an elevated intersection at about 8 s.",
+          "inComparison": true
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/r2-skater-minimax-1.mp4",
+          "prompt": "an anime-style skateboarder in a loose hoodie and sneakers, drawn with clean outlines and flat colours (the orange figure; white marks the chest), an anime city street in the afternoon, shops and cafés along the pavement, cel-shaded, soft sky, close on the skateboard's wheels and deck as they push along, then alongside them as they pass behind the shopfronts and show through the gaps, an ollie in a gap, then a high view of the whole street\n\nUse the first image for the subject and the second image for the setting. Follow the reference video camera, subject trajectory and timing. Preserve its original embedded music. Hold the final high view for the remaining time.",
+          "seconds": 14.4,
+          "costUsd": 3.38,
+          "takeLabel": "Round 2 · 1 · 1440p",
+          "shot": {
+            "subject": "an anime-style skateboarder in a loose hoodie and sneakers, drawn with clean outlines and flat colours (the orange figure; white marks the chest)",
+            "environment": "an anime city street in the afternoon, shops and cafés along the pavement, cel-shaded, soft sky",
+            "action": "close on the skateboard's wheels and deck as they push along, then alongside them as they pass behind the shopfronts and show through the gaps, an ollie in a gap, then a high view of the whole street"
+          },
+          "subject": "skater",
+          "refs": {
+            "character": "published/skater-character.jpg",
+            "environment": "published/skater-environment.jpg"
+          },
+          "poster": "published/r2-skater-minimax-1.jpg",
+          "review": "Starts at deck height, pops the ollie around the 6.6 s cue and pulls up over the rooftops."
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/r2-forklift-minimax-1.mp4",
+          "prompt": "an industrial forklift carrying a pallet, yellow and black (the orange figure; white marks its front), a car factory floor, the grey blocks are its steel pillars and machines, car bodies on the line, robot arms, overhead lights, close on its front wheel as it drives along, then alongside it as it passes behind the factory pillars and between the stations, a bump over a floor plate in a gap, then a high view of the whole factory floor\n\nUse the first image for the subject and the second image for the setting. Follow the reference video camera, subject trajectory and timing. Preserve its original embedded music. Hold the final high view for the remaining time.",
+          "seconds": 14.4,
+          "costUsd": 3.38,
+          "takeLabel": "Round 2 · 1 · 1440p",
+          "shot": {
+            "subject": "an industrial forklift carrying a pallet, yellow and black (the orange figure; white marks its front)",
+            "environment": "a car factory floor, the grey blocks are its steel pillars and machines, car bodies on the line, robot arms, overhead lights",
+            "action": "close on its front wheel as it drives along, then alongside it as it passes behind the factory pillars and between the stations, a bump over a floor plate in a gap, then a high view of the whole factory floor"
+          },
+          "subject": "forklift",
+          "refs": {
+            "character": "published/forklift-character.jpg",
+            "environment": "published/forklift-environment.jpg"
+          },
+          "poster": "published/r2-forklift-minimax-1.jpg",
+          "review": "Keeps the wheel close-up and pillar passes. The high factory view arrives around 11 s, later than the guide’s rise.",
+          "inComparison": true
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/r3-skater-minimax-2.mp4",
+          "prompt": "an anime-style skateboarder in a loose hoodie and sneakers, drawn with clean outlines and flat colours (the orange figure; white marks the chest), an anime city street in the afternoon, shops and cafés along the pavement, cel-shaded, soft sky, close on the skateboard's wheels and deck as they push along, then alongside them as they pass behind the shopfronts and show through the gaps, an ollie in a gap, then a high view of the whole street\n\nUse the first image for the subject and the second image for the setting. Follow the reference video camera, subject trajectory and timing. Preserve its original embedded music. Hold the final high view for the remaining time.",
+          "seconds": 14.4,
+          "costUsd": 3.38,
+          "takeLabel": "Take 2 · 1440p",
+          "shot": {
+            "subject": "an anime-style skateboarder in a loose hoodie and sneakers, drawn with clean outlines and flat colours (the orange figure; white marks the chest)",
+            "environment": "an anime city street in the afternoon, shops and cafés along the pavement, cel-shaded, soft sky",
+            "action": "close on the skateboard's wheels and deck as they push along, then alongside them as they pass behind the shopfronts and show through the gaps, an ollie in a gap, then a high view of the whole street"
+          },
+          "subject": "skater",
+          "refs": {
+            "character": "published/skater-character.jpg",
+            "environment": "published/skater-environment.jpg"
+          },
+          "poster": "published/r3-skater-minimax-2.jpg",
+          "inComparison": true,
+          "review": "The full rider and board are visible in the air at the 6.65-second ollie cue. The camera climbs above the street earlier than the guide."
+        }
+      ],
+      "happywan": [
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/happywan-runner.mp4",
+          "poster": "published/happywan-runner.jpg",
+          "prompt": "a young woman running, athletic, in black running kit and white trainers, shot like a running-shoe advert (the orange figure; white marks her chest), a New York street in the morning, shops and cafés along the pavement, yellow cabs, shot on film with visible grain, close on her trainers as she runs, then alongside her as she passes behind the shopfronts and shows through the gaps, a quick hop over a puddle in a gap, then a high view of the whole street\n\nUse image 1 for the subject and image 2 for the setting. Video 1 controls the camera, direction of travel and timing. Preserve the exact music and rhythm of audio 1. Hold the final high view for the remaining time.",
+          "seconds": 14.0,
+          "costUsd": 5.2083,
+          "takeLabel": "Take 1 · 1080p",
+          "inComparison": true
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/happywan-skater.mp4",
+          "poster": "published/happywan-skater.jpg",
+          "prompt": "an anime-style skateboarder in a loose hoodie and sneakers, drawn with clean outlines and flat colours (the orange figure; white marks the chest), an anime city street in the afternoon, shops and cafés along the pavement, cel-shaded, soft sky, close on the skateboard's wheels and deck as they push along, then alongside them as they pass behind the shopfronts and show through the gaps, an ollie in a gap, then a high view of the whole street",
+          "seconds": 14.0,
+          "costUsd": 5.2083,
+          "takeLabel": "Take 1 · 1080p",
+          "inComparison": true,
+          "shot": {
+            "subject": "an anime-style skateboarder in a loose hoodie and sneakers, drawn with clean outlines and flat colours (the orange figure; white marks the chest)",
+            "environment": "an anime city street in the afternoon, shops and cafés along the pavement, cel-shaded, soft sky",
+            "action": "close on the skateboard's wheels and deck as they push along, then alongside them as they pass behind the shopfronts and show through the gaps, an ollie in a gap, then a high view of the whole street"
+          },
+          "subject": "skater",
+          "refs": {
+            "character": "published/skater-character.jpg",
+            "environment": "published/skater-environment.jpg"
+          }
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/happywan-forklift.mp4",
+          "poster": "published/happywan-forklift.jpg",
+          "prompt": "an industrial forklift carrying a pallet, yellow and black (the orange figure; white marks its front), a car factory floor, the grey blocks are its steel pillars and machines, car bodies on the line, robot arms, overhead lights, close on its front wheel as it drives along, then alongside it as it passes behind the factory pillars and between the stations, a bump over a floor plate in a gap, then a high view of the whole factory floor\n\nUse image 1 for the subject and image 2 for the setting. Video 1 controls the camera, direction of travel and timing. Preserve the exact music and rhythm of audio 1. Hold the final high view for the remaining time.",
+          "seconds": 14.0,
+          "costUsd": 5.2083,
+          "takeLabel": "Take 1 · 1080p",
+          "inComparison": true,
+          "shot": {
+            "subject": "an industrial forklift carrying a pallet, yellow and black (the orange figure; white marks its front)",
+            "environment": "a car factory floor, the grey blocks are its steel pillars and machines, car bodies on the line, robot arms, overhead lights",
+            "action": "close on its front wheel as it drives along, then alongside it as it passes behind the factory pillars and between the stations, a bump over a floor plate in a gap, then a high view of the whole factory floor"
+          },
+          "subject": "forklift",
+          "refs": {
+            "character": "published/forklift-character.jpg",
+            "environment": "published/forklift-environment.jpg"
+          }
+        }
+      ],
+      "kling-4.5-preview": [
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/kling45-runner.mp4",
+          "poster": "published/kling45-runner.jpg",
+          "prompt": "One unbroken shot, no cuts, shot on film with visible grain, like a running-shoe advert. A young athletic woman in black running kit and white trainers runs at one steady speed along the pavement of a New York street in the morning, past shops and cafés, yellow cabs on the road. Open low and close on her white trainers striking the pavement, the camera travelling beside her at ankle height. At about 3 seconds the camera lifts to chest height and pulls back, still travelling alongside her, so she passes behind the shopfronts and shows through the gaps. At about 6.6 seconds she makes one quick hop over a puddle in a gap. From about 7.3 seconds the camera rises to a high three-quarter view of the whole street. End exactly on <<<image_1>>>. Keep her face, build and outfit consistent throughout.",
+          "seconds": 12,
+          "costUsd": 2.952,
+          "takeLabel": "First try · 1080p",
+          "inComparison": true,
+          "review": "Made from the setting image and a written camera move: this model takes no guide video."
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/kling45-forklift.mp4",
+          "poster": "published/kling45-forklift.jpg",
+          "prompt": "One unbroken shot, no cuts. A yellow and black industrial forklift carrying a pallet drives at one steady speed across a car factory floor: steel pillars and machines, car bodies on the line, robot arms, overhead lights. Open low and close on its front wheel rolling over the polished floor, the camera travelling beside it at wheel height. At about 3 seconds the camera lifts and pulls back, still travelling alongside, so the forklift passes behind the factory pillars and shows between the stations. At about 6.6 seconds it bumps once over a floor plate in a gap. From about 7.3 seconds the camera rises and widens to a view of the whole factory floor, and holds that view from about 12 seconds to the end. End exactly on <<<image_1>>>. Keep the forklift's shape consistent throughout.",
+          "seconds": 14,
+          "costUsd": 3.444,
+          "takeLabel": "First try · 1080p",
+          "inComparison": true,
+          "review": "Made from the setting image and a written camera move: this model takes no guide video.",
+          "shot": {
+            "subject": "an industrial forklift carrying a pallet, yellow and black (the orange figure; white marks its front)",
+            "environment": "a car factory floor, the grey blocks are its steel pillars and machines, car bodies on the line, robot arms, overhead lights",
+            "action": "close on its front wheel as it drives along, then alongside it as it passes behind the factory pillars and between the stations, a bump over a floor plate in a gap, then a high view of the whole factory floor"
+          },
+          "subject": "forklift",
+          "refs": {
+            "character": "published/forklift-character.jpg",
+            "environment": "published/forklift-environment.jpg"
+          }
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/kling45-skater-2.mp4",
+          "poster": "published/kling45-skater-2.jpg",
+          "prompt": "Begin exactly at <<<image_1>>> and continue as one unbroken shot, no cuts, in the same anime style: clean outlines, flat colours, cel shading, a soft afternoon sky. An anime-style skateboarder in a loose hoodie and sneakers pushes along an anime city street at one steady speed, always in the same direction, past shops and cafés. The camera glides straight forward down the middle of the alley and out onto the pavement, the two walls sliding past on either side; it never passes through a wall. Everything solid stays solid and in place: the walls, the fire hydrant, the bollards and the street furniture do not move, melt or dissolve. On the pavement the camera drops low, close on the skateboard's wheels and deck as they push along, travelling beside them. At about 3 seconds the camera lifts and pulls back, still travelling alongside, so the skater passes behind the shopfronts and shows through the gaps. At about 6.6 seconds the skater does one ollie in a gap. From about 7.3 seconds the camera rises to a high three-quarter view of the whole street. Keep the skater's face, build and outfit consistent throughout.",
+          "seconds": 12,
+          "costUsd": 2.952,
+          "takeLabel": "Second try · 1080p",
+          "inComparison": true,
+          "review": "Made from the setting image and a written camera move: this model takes no guide video.",
+          "shot": {
+            "subject": "an anime-style skateboarder in a loose hoodie and sneakers, drawn with clean outlines and flat colours (the orange figure; white marks the chest)",
+            "environment": "an anime city street in the afternoon, shops and cafés along the pavement, cel-shaded, soft sky",
+            "action": "close on the skateboard's wheels and deck as they push along, then alongside them as they pass behind the shopfronts and show through the gaps, an ollie in a gap, then a high view of the whole street"
+          },
+          "subject": "skater",
+          "refs": {
+            "character": "published/skater-character.jpg",
+            "environment": "published/skater-environment.jpg"
+          }
+        },
+        {
+          "url": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/kling45-skater.mp4",
+          "poster": "published/kling45-skater.jpg",
+          "prompt": "Begin exactly at <<<image_1>>> and continue as one unbroken shot, no cuts, in the same anime style: clean outlines, flat colours, cel shading, a soft afternoon sky. An anime-style skateboarder in a loose hoodie and sneakers pushes along an anime city street at one steady speed, past shops and cafés. The camera moves through the gap and drops low, close on the skateboard's wheels and deck as they push along, travelling beside them. At about 3 seconds the camera lifts and pulls back, still travelling alongside, so the skater passes behind the shopfronts and shows through the gaps. At about 6.6 seconds the skater does one ollie in a gap. From about 7.3 seconds the camera rises to a high three-quarter view of the whole street. Keep the skater's face, build and outfit consistent throughout.",
+          "seconds": 12,
+          "costUsd": 2.952,
+          "takeLabel": "First try · 1080p",
+          "review": "First try: the camera passes through a wall and a fire hydrant dissolves. Made from the setting image and a written camera move: this model takes no guide video.",
+          "shot": {
+            "subject": "an anime-style skateboarder in a loose hoodie and sneakers, drawn with clean outlines and flat colours (the orange figure; white marks the chest)",
+            "environment": "an anime city street in the afternoon, shops and cafés along the pavement, cel-shaded, soft sky",
+            "action": "close on the skateboard's wheels and deck as they push along, then alongside them as they pass behind the shopfronts and show through the gaps, an ollie in a gap, then a high view of the whole street"
+          },
+          "subject": "skater",
+          "refs": {
+            "character": "published/skater-character.jpg",
+            "environment": "published/skater-environment.jpg"
           }
         }
       ]
@@ -60,12 +484,12 @@
   },
   "refs": {
     "flyer": {
-      "character": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/flyer-character.jpg",
-      "environment": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/flyer-environment.jpg"
+      "character": "published/flyer-character.jpg",
+      "environment": "published/flyer-environment.jpg"
     },
     "runner": {
-      "character": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/runner-character.jpg",
-      "environment": "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/runner-environment.jpg"
+      "character": "published/runner-character.jpg",
+      "environment": "published/runner-environment.jpg"
     }
   }
 }

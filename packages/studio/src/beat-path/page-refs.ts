@@ -85,9 +85,11 @@ export function bindRefs(p: Page, store: RefStore, changed: () => void) {
   };
 
   async function use(kind: RefKind, get: RefGetter) {
+    const slot = p.slot;
     const got = await get();
     if (!got) { p.say("That image cannot be read here"); return; }
-    store.set(p.slot, kind, got.blob, got.source);
+    store.set(slot, kind, got.blob, got.source);
+    if (p.slot !== slot) return;
     p.say(`${kind === "character" ? "Character" : "Environment"}: ${sourceLabel(got.source)}`);
   }
 

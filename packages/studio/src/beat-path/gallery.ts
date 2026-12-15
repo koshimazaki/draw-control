@@ -13,9 +13,10 @@ import { createGlider } from "../characters/glider";
 import { exportBundle } from "../export/bundle";
 import { GRID_LOOKS } from "../ground-grid";
 import { Viewport } from "../viewport";
+import { librarySlot, slotLabel } from "./library-slot";
 import { EXAMPLES, exampleState } from "./examples";
 import { exampleMusic, musicIdentity } from "./example-music";
-import { composePrompt, MODELS } from "./generate";
+import { composePrompt, KLING_NEXT, MODELS } from "./generate";
 import { beatPathRecipe, exportRange, type TrackInfo } from "./recipe-map";
 import { fitLanes, legendFor } from "./script";
 import { TRACKS } from "./tracks";
@@ -24,7 +25,7 @@ import { icon } from "./ui/icons";
 import type { Ref } from "./ref-store";
 import { corsVideoFrame, readableVideo, videoFrame, type RefGetter } from "./page-refs";
 import { applyStep, followStep, playLocal } from "./result-sync";
-import { loadPublishedAll, mainClips, refsFor, subjectRows, tileClip, type Published, type PublishedRun } from "./published";
+import { CLIP_HOST, loadPublishedAll, mainClips, refsFor, subjectRows, type Published, type PublishedRun } from "./published";
 
 /** A run added to the gallery: a clip (video), or a still made for a reference (image, with its cost and the drop it was for). */
 export type Run = { slot: string; model: string; modelName: string; url: string; prompt: string; kind?: "video" | "image"; costUsd?: number | null; for?: "character" | "environment"; blob?: Blob | null };
@@ -104,6 +105,7 @@ async function renderGuide(i: number): Promise<Media> {
 /** One row's player: the music is the clock, every video in the row follows it. */
 function rowPlayer(row: HTMLElement, audioUrl: string | null, current: () => boolean) {
   const audio = el("audio"); audio.preload = "auto"; if (audioUrl) audio.src = audioUrl;
+  row.append(audio);
   const button = el("button", "play-btn quiet"); button.type = "button"; button.setAttribute("aria-label", "Play the row"); button.innerHTML = PLAY_GLYPH;
   button.onclick = () => { if (audio.paused) void audio.play().catch(() => {}); else audio.pause(); };
   audio.onplay = () => button.classList.add("playing"); audio.onpause = () => button.classList.remove("playing");
@@ -130,22 +132,25 @@ const streamed = (src: string) => { const v = el("video"); v.muted = true; v.pla
 export function bindGallery(opts: {
   root: HTMLElement;
   /** Open an example in the editor; `show`: with this model chosen and this subject's published clip beside the preview. */
-  load(slot: string, show?: { model: string; subject: string }): void; refs(slot: string): { character?: Ref; environment?: Ref } | undefined; runs(): Run[];
+  load(slot: string, selected: Map<string, string>, shot: PublishedRun["shot"], model?: string): void; refs(slot: string): { character?: Ref; environment?: Ref } | undefined; runs(): Run[];
   /** Give an image's box the "Use as reference" control (page-refs.ts). */
   attach?(host: HTMLElement, get: RefGetter, what: string): void;
   /** The published list, once it has loaded (its clips also fill the editor's output pane, its images the drops). */
   onPublished?(all: Published): void;
 }) {
   /** A video tile's current frame as a reference: the page's own blob URLs, and a published clip read through CORS. */
-  const frameOf = (v: HTMLVideoElement, of: "guide" | "result"): RefGetter => async () => {
-    const src = v.currentSrc || v.src;
-    const blob = readableVideo(src) ? await videoFrame(v) : /^https?:/i.test(src) ? await corsVideoFrame(src, v.currentTime) : null;
-    return blob ? { blob, source: { kind: "frame", of, seconds: v.currentTime } } : null;
+  const frameOf = (v: HTMLVideoElement, of: "guide" | "result", original: string): RefGetter => async () => {
+    const src = new URL(v.currentSrc || v.src || original, document.baseURI).href;
+    const seconds = v.currentTime;
+    let blob = v.isConnected && readableVideo(src) ? await videoFrame(v) : null;
+    // A pending gallery redraw can release the displayed decoder while the reference menu is open.
+    if (!blob && /^https?:/i.test(src)) blob = await corsVideoFrame(src, seconds);
+    return blob ? { blob, source: { kind: "frame", of, seconds } } : null;
   };
   /** An image or video in a box that carries the "Use as reference" control. */
   const box = (media: HTMLElement, get: RefGetter, what: string) => { const b = el("div", "row-media"); b.append(media); opts.attach?.(b, get, what); return b; };
-  const guideBox = (src: string) => { const v = video(src); return box(v, frameOf(v, "guide"), "this frame of the guide"); };
-  const runBox = (src: string, stream = false) => { const v = stream ? streamed(src) : video(src); return box(v, frameOf(v, "result"), "this frame of the clip"); };
+  const guideBox = (src: string) => { const v = video(src); return box(v, frameOf(v, "guide", src), "this frame of the guide"); };
+  const runBox = (src: string, stream = false) => { const v = stream ? streamed(src) : video(src); return box(v, frameOf(v, "result", src), "this frame of the clip"); };
   /** Clips published with the build (published.ts), shown until the visitor makes their own; filled in once the list loads. */
   let published: PublishedRun[] = [], publishedRefs: Published["refs"] = {};
   /** A reference image the page itself put in a drop from the published list (page-generate.ts): not the visitor's own. */
@@ -153,17 +158,60 @@ export function bindGallery(opts: {
   /** A published image in a box: it shows from its link, and "Use as reference" reads it as a file. */
   const publishedImage = (url: string, label: string, what: string) => box(Object.assign(el("img"), { src: url, alt: label, loading: "lazy" as const }),
     async () => { try { const r = await fetch(url); return r.ok ? { blob: await r.blob(), source: { kind: "gallery" as const, label } } : null; } catch { return null; } }, what);
-  /** A model's tile: the visitor's run, else the published clip (back to "No clip yet" if it fails to load), else "No clip yet". */
-  const modelTile = (label: string, pick: ReturnType<typeof tileClip<Run>>) => {
-    if (!pick) return tile(label, "No clip yet");
-    if (pick.kind === "own") return tile(label, runBox(pick.run.url));
-    const b = runBox(pick.run.url, true), p = pick.run;
-    b.querySelector("video")?.addEventListener("error", () => t.replaceWith(tile(label, "No clip yet")), { once: true });
-    const t: HTMLElement = tile(`${label} · published${p.costUsd != null ? ` · ${p.costUsd.toFixed(2)} USD` : ""}${p.seconds != null ? ` · ${p.seconds} s` : ""}`, b);
-    if (p.prompt) t.title = p.prompt;
-    return t;
-  };
+  const selections = new Map<string, string>();
+  const lastModel = new Map<string, string>();
+  function modelTile(label: string, slot: string, model: string, own: Run | undefined, takes: PublishedRun[]) {
+    const key = JSON.stringify([slot, model]);
+    if (!own && !takes.length) return tile(label, "No clip yet");
+    const figure = el("figure", "row-tile");
+    const select = el("select", "take-select");
+    select.setAttribute("aria-label", label + " saved takes");
+    if (own) select.add(new Option("Your take", own.url));
+    for (const [i, take] of takes.entries()) {
+      const name = take.takeLabel ?? `Saved clip ${i + 1}`;
+      select.add(new Option(take.inComparison ? name + " · in cut" : name, take.url));
+    }
+    const initial = selections.get(key) ?? own?.url ?? takes.find(take => take.inComparison)?.url;
+    if (initial && [...select.options].some(o => o.value === initial)) select.value = initial;
+    function show() {
+      const url = select.value;
+      const take = takes.find(p => p.url === url);
+      const previous = figure.querySelector("video");
+      if (previous) { previous.pause(); previous.removeAttribute("src"); previous.load(); }
+      const mediaBox = runBox(url, !!take);
+      const v = mediaBox.querySelector("video")!;
+      if (take?.poster) v.poster = take.poster;
+      const cap = el("figcaption", "", label);
+      const details = [take?.takeLabel, take?.seconds != null ? take.seconds + " s" : "", take?.costUsd != null ? take.costUsd.toFixed(2) + " USD" : ""].filter(Boolean);
+      figure.dataset.clipKind = take ? "published" : "own";
+      if (take) cap.textContent = label + " · " + (takes.length === 1 ? "1 saved clip" : takes.length + " saved clips");
+      cap.title = details.join(" · ");
+      const listen = el("a", "link-act", "Play with clip audio");
+      listen.href = url; listen.target = "_blank"; listen.rel = "noopener";
+      const retry = el("button", "btn quiet clip-retry", "Retry clip");
+      retry.type = "button"; retry.hidden = true;
+      v.onerror = () => { if (v.isConnected) retry.hidden = false; };
+      retry.onclick = () => { retry.hidden = true; v.load(); };
+      mediaBox.append(retry);
+      figure.replaceChildren(mediaBox, cap);
+      if (select.options.length > 1) figure.append(select);
+      if (take && details.length) figure.append(el("small", "take-review muted", details.filter(x => x !== take.takeLabel || select.options.length === 1).join(" · ")));
+      if (take?.review) figure.append(el("small", "take-review muted", take.review));
+      figure.append(listen);
+      figure.title = take?.prompt ?? "";
+    }
+    select.onchange = () => { selections.set(key, select.value); lastModel.set(slot, model); show(); select.focus(); };
+    show();
+    return figure;
+  }
   const media = new Map<number, Media>();
+  // These are the archived guides sent to the models. Their embedded tracks keep the original audio offsets.
+  for (const [i, example] of EXAMPLES.entries()) {
+    if (example.id === "flyer" || example.id === "runner") {
+      const guide = `${CLIP_HOST}${example.id}-guide.mp4`;
+      media.set(i, { guide, audio: `published/${example.id}-gallery.wav` });
+    }
+  }
   const jobs = new Map<number, Promise<Media>>();
   let queue: Promise<unknown> = Promise.resolve();
   /** The rows waiting to come into view: a render replaces them, and their observers go with them. */
@@ -183,17 +231,29 @@ export function bindGallery(opts: {
     const ex = EXAMPLES[i], s = exampleState(i), row = el("article", "gallery-row panel"), t = TRACKS[ex.id];
     const head = el("header", "row-head"), player = rowPlayer(row, media.get(i)?.audio ?? null, live());
     const open = el("button", "link-act", "Load into the editor"); open.type = "button"; open.insertAdjacentHTML("beforeend", icon("arrow-right"));
-    open.onclick = () => { opts.load(String(i), variant ? { model: variant.clips[0].model, subject: variant.subject } : undefined); window.scrollTo({ top: 0 }); };
+    const slot = librarySlot(String(i), variant?.subject);
+    open.onclick = () => {
+      const selected = new Map<string, string>();
+      for (const m of MODELS) {
+        const takes = pubs.filter(c => c.model === m.id);
+        const url = selections.get(JSON.stringify([slot, m.id])) ?? runs.find(c => c.model === m.id)?.url
+          ?? (takes.find(c => c.inComparison) ?? takes[0])?.url;
+        if (url) selected.set(m.id, url);
+      }
+      for (const audio of opts.root.querySelectorAll<HTMLAudioElement>("article > audio")) audio.pause();
+      opts.load(slot, selected, variant?.clips.find(c => c.shot)?.shot, lastModel.get(slot));
+      window.scrollTo({ top: 0 });
+    };
     const badge = el("span", "badge", variant ? variant.subject : s.figure.shape);
     head.append(player.button, el("h3", "", `Example ${i + 1}: ${ex.label}${variant ? ` · ${variant.subject}` : ""}`), badge, el("span", "muted", t.name), open);
-    const strip = el("div", "row-strip");
+    const strip = el("div", "row-strip example-strip");
     strip.append(tile("Path", thumbnail(i)));
     const guide = tile("Guide", media.get(i) ? guideBox(media.get(i)!.guide) : "Rendering the guide…");
     strip.append(guide);
-    const r = opts.refs(String(i)), listed = refsFor({ clips: published, refs: publishedRefs }, ex.id, variant?.clips[0]);
+    const r = opts.refs(slot), listed = refsFor({ clips: published, refs: publishedRefs }, ex.id, variant?.clips[0]);
     for (const [k, label] of [["character", "Character"], ["environment", "Environment"]] as const) {
       // The visitor's own image on the example's row (the store releases its URL when it is replaced or cleared); else the published one.
-      const ref = variant || (r?.[k] && fromList(r[k])) ? undefined : r?.[k], where = `Example ${i + 1}${variant ? ` (${variant.subject})` : ""}, ${label.toLowerCase()}`;
+      const ref = r?.[k] && fromList(r[k]) ? undefined : r?.[k], where = `Example ${i + 1}${variant ? ` (${variant.subject})` : ""}, ${label.toLowerCase()}`;
       const img = ref ? box(Object.assign(el("img"), { src: ref.url, alt: label }), async () => ({ blob: ref.blob ?? ref.url, source: { kind: "gallery", label: where } }), `this ${label.toLowerCase()} image`)
         : listed[k] ? publishedImage(listed[k], where, `this ${label.toLowerCase()} image`) : null;
       strip.append(tile(label, img ?? "No image"));
@@ -204,8 +264,13 @@ export function bindGallery(opts: {
     text.title = "Click to expand"; text.onclick = () => text.classList.toggle("clamp");
     strip.append(tile("Shot", text));
     // The example's own row: the visitor's run for a model, else its published clip. A subject's row: the clips published for it.
-    const runs = variant ? [] : opts.runs().filter(x => x.slot === String(i)), pubs = variant ? variant.clips : mainClips(published, ex.id);
-    for (const m of MODELS) strip.append(modelTile(m.label, tileClip(runs.find(x => x.model === m.id), pubs.find(x => x.model === m.id))));
+    const runs = opts.runs().filter(x => x.slot === slot && x.kind !== "image"), pubs = variant ? variant.clips : mainClips(published, ex.id);
+    for (const m of MODELS) {
+      const own = runs.find(x => x.model === m.id), takes = pubs.filter(x => x.model === m.id);
+      // Kling V4.5 Preview shows where it has a clip (a published one or a run), not as an empty box in every row.
+      if (m.id === KLING_NEXT.id && !own && !takes.length) continue;
+      strip.append(modelTile(m.label, slot, m.id, own, takes));
+    }
     row.append(head, strip, player.scrub);
     if (!media.has(i)) {
       // Render the guide when the row first comes into view, one row at a time.
@@ -228,7 +293,7 @@ export function bindGallery(opts: {
     const row = el("article", "gallery-row panel"), player = rowPlayer(row, null, live());
     const head = el("header", "row-head"); head.append(player.button, el("h3", "", "Your runs"), el("span", "muted", `${runs.length} added this session`));
     const strip = el("div", "row-strip");
-    const where = (slot: string) => `Example ${slot === "own" ? "yours" : Number(slot) + 1}`;
+    const where = slotLabel;
     for (const run of runs) {
       if (run.kind === "image") {
         // A still made for a reference: its model, what it cost, the prompt on hover; it can be used as a reference like any image.

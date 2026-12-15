@@ -86,8 +86,17 @@ export async function smokeBeatPathHunt(browser, base, { fail }) {
   await smokeLaneUndoHeld(page, { fail });
   // Example 1 runs 14 s: a model whose estimate for that is over the page's price limit is refused before the cost dialog.
   const overPrice = [];
-  for (const model of await page.$$eval('[data-control="model"] button', bs => bs.map(b => b.dataset.value))) {
+  const modelIds = await page.$$eval('[data-control="model"] button', bs => bs.map(b => b.dataset.value));
+  const recorded = { "flux-3.1-video": "FLUX", happywan: "HappyWan" };
+  for (const model of modelIds) {
     await page.click(`[data-control="model"] [data-value="${model}"]`);
+    if (model in recorded) {
+      if (!(await page.locator("#runGenerate").isDisabled())) fail(`a recorded ${model} take offered paid generation`);
+      const tile = page.locator("#gallerySlot article").first().locator(".row-tile").filter({ has: page.locator("figcaption", { hasText: recorded[model] }) });
+      const selectedUrl = await tile.locator("a").getAttribute("href");
+      await page.waitForFunction(url => document.querySelector("#generateSlot arena-player")?.video?.src === url, selectedUrl);
+      continue;
+    }
     await page.evaluate(() => { document.getElementById("status").textContent = ""; });   // a refusal from the model before is not this one's
     await page.click("#runGenerate");
     const opened = await (await page.waitForFunction(() => !document.getElementById("costDialog").hidden ? "dialog" : /above the \d+ USD limit/.test(document.getElementById("status").textContent ?? "") ? "over" : null, null, { timeout: 60_000 })).jsonValue();
@@ -96,16 +105,16 @@ export async function smokeBeatPathHunt(browser, base, { fail }) {
     await page.waitForFunction(() => document.getElementById("costDialog").hidden && document.getElementById("runGenerate").textContent === "Generate", null, { timeout: 15_000 })
       .catch(() => fail(`${model}: Escape did not cancel the cost dialog`));
     for (let k = 0; k < 2; k++) {
-      await page.click("#runGenerate"); await page.waitForSelector("#costDialog:not([hidden])"); await page.click("#costOk");
+      await page.click("#runGenerate"); await page.waitForSelector("#costDialog:not([hidden])", { timeout: 60_000 }); await page.click("#costOk");
       await page.waitForFunction(() => document.querySelector("#generateSlot arena-player") && document.getElementById("runGenerate").textContent === "Generate", null, { timeout: 60_000 })
         .catch(() => fail(`${model}: run ${k + 1} did not finish`));
     }
   }
   if (overPrice.length) console.log(`draw control hunt: refused over the price limit at Example 1's 14 s, nothing sent: ${overPrice.join(", ")}`);
-  if (overPrice.length === (await page.$$eval('[data-control="model"] button', bs => bs.length))) fail("every model was refused over the price limit");
+  if (overPrice.length === modelIds.filter(id => !(id in recorded)).length) fail("every model was refused over the price limit");
   // Stop during the run (on the last model, which took the clip).
   await page.click(`[data-control="model"] [data-value="h3"]`);
-  await page.click("#runGenerate"); await page.waitForSelector("#costDialog:not([hidden])"); await page.click("#costOk");
+  await page.click("#runGenerate"); await page.waitForSelector("#costDialog:not([hidden])", { timeout: 60_000 }); await page.click("#costOk");
   await page.click("#runGenerate");
   await page.waitForFunction(() => document.getElementById("runGenerate").textContent === "Generate", null, { timeout: 30_000 }).catch(() => fail("Stop did not end the run"));
   // A run started on Your own, then a switch to Example 2 mid-run: the result stays with Your own.
@@ -113,17 +122,19 @@ export async function smokeBeatPathHunt(browser, base, { fail }) {
   await page.click("#runGenerate");
   if (!/Describe the shot first/.test(await page.textContent("#status") ?? "") || await page.evaluate(() => document.activeElement?.id) !== "shotSubject") fail("Generate with an empty shot did not ask for one");
   await page.fill("#shotSubject", "a paper plane"); await page.press("#shotSubject", "Tab");
-  await page.click("#runGenerate"); await page.waitForSelector("#costDialog:not([hidden])"); await page.click("#costOk");
+  await page.click("#runGenerate"); await page.waitForSelector("#costDialog:not([hidden])", { timeout: 60_000 }); await page.click("#costOk");
   await ex("1");
   await page.waitForFunction(() => document.getElementById("runGenerate").textContent === "Generate", null, { timeout: 60_000 });
-  const leaked = await page.evaluate(() => !!document.querySelector("#generateSlot arena-player") && !document.getElementById("screenOutput").hidden);
+  const leaked = await page.evaluate(() => !!document.querySelector('#generateSlot arena-player[label="Output"]') && !document.getElementById("screenOutput").hidden);
   if (leaked) fail("a run started on Your own showed its result on Example 2");
   await ex("own");
   if (!(await page.evaluate(() => !!document.querySelector("#generateSlot arena-player")))) fail("the run started on Your own is not shown back on Your own");
 
   // 6. Add to gallery twice: one run; the gallery re-rendered keeps at most one row playing.
   await page.click("#addToGallery"); await page.click("#addToGallery");
-  const rows = await page.locator("#gallerySlot .gallery-row").last().locator("video").count();
+  const ownRow = page.locator("#gallerySlot .gallery-row").filter({ has: page.getByRole("heading", { name: "Your runs", exact: true }) });
+  await ownRow.waitFor();
+  const rows = await ownRow.locator("video").count();
   if (rows !== 1) fail(`Add to gallery twice added ${rows} clips`);
   await page.evaluate(() => document.getElementById("gallery").scrollIntoView());
   await page.locator("#gallerySlot .gallery-row .play-btn").first().click();

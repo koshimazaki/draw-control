@@ -18,7 +18,7 @@ const boxes = kind => [...document.querySelectorAll("#gallerySlot .gallery-row")
   const own = !/·/.test(row.querySelector("h3")?.textContent ?? "");
   return [...row.querySelectorAll(".row-tile")].filter(t => {
     const cap = t.querySelector("figcaption")?.textContent ?? "";
-    return t.querySelector(".row-media video") && (kind === "guide" ? own && cap === "Guide" : / · published/.test(cap));
+    return t.querySelector(".row-media video") && (kind === "guide" ? own && cap === "Guide" : t.dataset.clipKind === "published");
   }).map(t => t.querySelector(".row-media"));
 });
 
@@ -33,12 +33,15 @@ const drag = (page, kind, n, to) => page.evaluate(([kind, n, to]) => {
 /** The same boxes as a locator, found again on each action (a Gallery redraw replaces its rows). */
 const boxLocator = (page, kind, n) => {
   const rows = page.locator("#gallerySlot .gallery-row"), tiles = (kind === "guide" ? rows.filter({ hasNot: page.locator("h3", { hasText: "·" }) }) : rows).locator(".row-tile");
-  return tiles.filter({ has: page.locator("figcaption", { hasText: kind === "guide" ? /^Guide$/ : / · published/ }) }).locator(".row-media:has(video)").nth(n);
+  const matched = kind === "guide"
+    ? tiles.filter({ has: page.locator("figcaption", { hasText: /^Guide$/ }) })
+    : tiles.and(page.locator('[data-clip-kind="published"]'));
+  return matched.locator(".row-media:has(video)").nth(n);
 };
 /** Its "Use as reference" menu → `target`. */
 const useAs = async (page, kind, n, target) => {
   const box = boxLocator(page, kind, n);
-  await box.scrollIntoViewIfNeeded(); await box.hover(); await box.locator(".ref-use").click();
+  await box.hover(); await box.locator(".ref-use").click();
   await page.click(`#menu button:has-text("${target}")`);
 };
 const count = (page, kind) => page.evaluate(kind => window.__refBoxes(kind).length, kind);
@@ -48,6 +51,21 @@ export async function smokeBeatPathRefs(browser, base, { fail, SHOTS }) {
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   page.on("console", m => { if (m.type() === "error" || m.type() === "warning") errors.push(`${m.type()}: ${m.text()}`); });
+  // Exercise cross-origin frame reads even when the production gallery bundles its MP4s locally.
+  const clipHost = "https://published.example.invalid/";
+  await page.route(clipHost + "**", async route => {
+    const source = new URL(route.request().url()).pathname;
+    const file = await page.request.get(base + source);
+    await route.fulfill({ response: file, headers: { "content-type": "video/mp4", "access-control-allow-origin": "*" } });
+  });
+  await page.route("**/published/index.json", async route => {
+    const response = await route.fetch(), index = await response.json();
+    for (const model of ["kling-4", "seedance-2.5"]) {
+      const entry = index.clips?.flyer?.[model], first = Array.isArray(entry) ? entry[0] : entry;
+      if (first && first.url.startsWith("published/")) first.url = clipHost + first.url;
+    }
+    await route.fulfill({ response, json: index });
+  });
   await page.goto(`${base}/path.html?theme=runware`);
   await page.waitForFunction(() => window.__beatPath?.recipe().audio && document.querySelector("#keySlot arena-key"), null, { timeout: 60_000 });
   await page.evaluate(`window.__refBoxes = ${boxes}`);
@@ -100,7 +118,7 @@ async function smokePublishedClip(page, fail, errors) {
   let cors = true;
   // Only the CORS copy is answered: the clip on show (no CORS mode) keeps its own request.
   await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost).*\.mp4(\?.*)?$/, (route, req) => {
-    if (!req.headers().origin) return route.continue();
+    if (!req.headers().origin) return route.fallback();
     // A host that does not allow this page: another origin named (with none, Playwright's fulfil would allow the request's own).
     return route.fulfill({ status: 200, body, headers: { "content-type": "video/mp4", "access-control-allow-origin": cors ? "*" : "https://elsewhere.invalid" } });
   });

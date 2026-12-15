@@ -23,10 +23,12 @@
 
 /** Where the list sits, relative to the page. */
 export const PUBLISHED_INDEX = "published/index.json";
+/** Where the gallery's own videos live: too heavy for the repository (373 MB), so on Cloudflare R2, readable from any origin. */
+export const CLIP_HOST = "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/";
 
 /** The three lines of a shot description (a subject's own, for a clip made with another subject on the same guide). */
 export type PublishedShot = { subject: string; environment: string; action: string };
-export type PublishedClip = { url: string; prompt: string; costUsd?: number; seconds?: number; refs?: PublishedRefs; subject?: string; shot?: PublishedShot };
+export type PublishedClip = { url: string; prompt: string; poster?: string; inComparison?: true; takeLabel?: string; review?: string; costUsd?: number; seconds?: number; refs?: PublishedRefs; subject?: string; shot?: PublishedShot };
 /** The reference images an example was made with: urls, read like a clip's. */
 export type PublishedRefs = { character?: string; environment?: string };
 export const REF_KINDS = ["character", "environment"] as const;
@@ -68,6 +70,11 @@ export function checkClip(raw: unknown, base: string): PublishedClip | null {
     if (typeof v !== "number" || !Number.isFinite(v) || v < 0) return null;
     clip[k] = v;
   }
+  const poster = resolveClipUrl(raw.poster, base);
+  if (poster) clip.poster = poster;
+  if (raw.inComparison === true) clip.inComparison = true;
+  if (typeof raw.takeLabel === "string") clip.takeLabel = raw.takeLabel.trim().slice(0, 90);
+  if (typeof raw.review === "string") clip.review = raw.review.trim().slice(0, 250);
   const refs = checkRefs(raw.refs, base);
   if (refs) clip.refs = refs;
   if (typeof raw.subject === "string" && raw.subject.trim()) clip.subject = raw.subject.trim().slice(0, MAX_SUBJECT);

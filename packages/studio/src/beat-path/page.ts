@@ -16,6 +16,7 @@ import { musicIdentity, synthMusic } from "./example-music";
 import { TRACKS } from "./tracks";
 import { Viewport } from "../viewport";
 import { GRID_LOOKS } from "../ground-grid";
+import { guideSlot } from "./library-slot";
 import { SLOT_GONE, exampleState, ownState, pageSlot } from "./examples";
 import { bindGenerate } from "./page-generate";
 import { editStep, endDrag } from "./drag-edit";
@@ -390,10 +391,19 @@ export function startBeatPath(root: HTMLElement) {
   }
   /** The example switcher: each slot keeps its own edits; an example brings its own music, or the cut a Slice made of it. */
   const slots = new Map<string, BeatPathState>();
+  const lastSlotForGuide = new Map<string, string>();
+  const reopenExample = (guide: string) => switchSlot(lastSlotForGuide.get(guide) ?? guide);
   /** A Slice made on an example, per slot: its music when it shows again (slot-music.ts). */
   const cuts = new Map<string, Cut<Track, keyof typeof TRACKS>>();
   let slot = "0", switching = 0;
-  async function switchSlot(asked: string) {
+  let loadingSlot: Promise<void> | undefined;
+  function switchSlot(asked: string, initialShot?: BeatPathState["shot"]) {
+    if (pageSlot(asked) === slot && loadingSlot) return loadingSlot;
+    const load = changeSlot(asked, initialShot);
+    loadingSlot = load;
+    return load.finally(() => { if (loadingSlot === load) loadingSlot = undefined; });
+  }
+  async function changeSlot(asked: string, initialShot?: BeatPathState["shot"]) {
     // Total: a slot id the switcher no longer has (a run logged on Example 3 or 4) opens as Your own.
     const next = pageSlot(asked), gone = next !== asked;
     if (next === slot && slots.size) { if (gone) say(SLOT_GONE); return; }
@@ -402,17 +412,23 @@ export function startBeatPath(root: HTMLElement) {
     endLaneDrags();
     slots.set(slot, structuredClone(state));
     slot = next;
+    lastSlotForGuide.set(guideSlot(next), next);
     const ticket = ++switching;
     setPlaying(false);
     past.length = 0; future.length = 0; dragBase = null; awaiting = null;
-    state = slots.get(next) ?? (next === "own" ? ownState() : exampleState(Number(next)));
+    const saved = slots.get(next);
+    state = saved ?? (next === "own" ? ownState() : exampleState(Number(guideSlot(next))));
+    if (!saved && initialShot) state.shot = { ...initialShot };
     // Nothing selected carries over: a lane block, a path point or a scenery box of the last example.
     selection = null; blocks.selected = -1; menu.hide();
+    actions.sync();
+    hooks.generate?.onSlot(next);
     const music = musicFor(state, cuts.get(next));
     if (music.kind === "cut") await useTrack(music.cut.track, music.cut.licence, music.cut.grid);
-    else if (music.kind === "example") { await useExampleTrack(music.id, () => ticket === switching); if (ticket !== switching) return; }
+    else if (music.kind === "example") await useExampleTrack(music.id, () => ticket === switching);
     else if (next === "own" && !track) rebuild();
     else { state = fitLanes(state, totalBeats()); rebuild(); }
+    if (ticket !== switching) return;
     map.fit();
     actions.sync();
     hooks.generate?.onSlot(next);
@@ -478,7 +494,7 @@ export function startBeatPath(root: HTMLElement) {
     $, map, menu, viewport, strip, player,
     get state() { return state; }, get recipe() { return recipe; }, get tool() { return tool; }, get view() { return view; },
     get track() { return track; }, get drive() { return live(); }, get info() { return info; }, get busy() { return busy; }, set busy(v: boolean) { if (v && !busy) endLaneDrags(); busy = v; dirty = true; lockShot(v); if (!v && rebuildAfter) { rebuildAfter = false; rebuild(); } },
-    get head() { return head; }, /** Why the state's recipe does not build (null: it does). */ get unbuilt() { return unbuilt; }, get playing() { return player.playing && !busy; }, get shown() { return shown; }, get slot() { return slot; }, get followSegs() { return followSegs; }, get slice() { return hooks.slice; }, blocks, snapLane, seek, removeTrack, totalBeats, window0, window1, update, undo, rebuild, setPlaying, switchSlot, useFile, useCut, loadSetup, say,
+    get head() { return head; }, /** Why the state's recipe does not build (null: it does). */ get unbuilt() { return unbuilt; }, get playing() { return player.playing && !busy; }, get shown() { return shown; }, get slot() { return slot; }, get followSegs() { return followSegs; }, get slice() { return hooks.slice; }, blocks, snapLane, seek, removeTrack, totalBeats, window0, window1, update, undo, rebuild, setPlaying, switchSlot, reopenExample, useFile, useCut, loadSetup, say,
     setTool(t: Tool) { tool = t; if (pen === "draw") map.startNew(); map.refresh(); actions.sync(); },
     setView(v: View) { view = v; map.refresh(); actions.sync(); },
     get pen() { return pen; },
@@ -496,7 +512,12 @@ export function startBeatPath(root: HTMLElement) {
   rebuild();
   map.fit();
   // First run: Example 1 with its own music, ready after one click on Play.
-  void useExampleTrack(state.track ?? "flyer").then(() => { map.fit(); hooks.generate?.onSlot(slot); });
+  const firstTrack = useExampleTrack(state.track ?? "flyer", () => switching === 0);
+  loadingSlot = firstTrack;
+  void firstTrack.then(() => {
+    if (loadingSlot === firstTrack) loadingSlot = undefined;
+    if (switching === 0) { map.fit(); hooks.generate?.onSlot(slot); }
+  });
   requestAnimationFrame(tick);
   return page;
 }

@@ -32,6 +32,41 @@ What the page does with this:
 
 Sources: [Kling 4.0 prompting](https://runware.ai/docs/models/klingai-video-4-0/guides/prompting) (23 Oct 2026), [Seedance 2.5 prompting](https://runware.ai/docs/models/bytedance-seedance-2-5/guides/prompting) (7 Aug 2026), [MiniMax H3 sound and voice](https://runware.ai/docs/models/minimax-h3/guides/sound-and-voice) (30 Jul 2026); the vendored Model Arena spec carries the same limits (`prompting.maxChars`) and the Seedance rule "Pace beats with time windows such as [0-3s]".
 
+## Kling V4.5 Preview, on trial
+
+Added 14 December 2026 as the second model on the page. Runware lists it as `klingai:kling-video@4.5-preview`; its production name is "Kling V4.5 Preview" (Runware's docs page still says "Kling 4.5 Preview").
+
+**It takes no guide video and no reference images.** The first run, the flying car in Kling 4.0's form (guide video, two reference images) with the model ID and 1080p changed, was refused at once and at no cost:
+
+> `unsupportedParameter`: Parameter 'inputs.referenceImages' is not supported by this model.
+
+What it accepts: `taskType` `videoInference`, `model`, `positivePrompt` (1 to 52,000 characters; frame images are named in it as `<<<image_1>>>`, `<<<image_2>>>` in `frameImages` order), `duration` (whole seconds, 3 to 45), `resolution` `480p` or `1080p` (no width or height with frame images), `inputs.frameImages` (one or two, each `{ "image": URL, UUID or data URI, "frame": "first" | "last" }`), `inputs.draftId`, `deliveryMethod`, `includeCost`.
+
+**Draft, then render.** A 480p request returns a draft ID in its result row (`data[0].outputs.draftId`). A second request with only `model`, `resolution: "1080p"` and `inputs: { draftId }` (no prompt, no duration, no frame images) renders that same draft at 1080p.
+
+**How the page sends it** (`kling-run.ts`, `page-kling.ts`, `kling-prompt.ts`; the embed's `generateFromGuide` always plans a guide video, so the page sends these tasks itself through its own fetch, run log and fake provider). One click does both steps:
+
+1. The Environment image is stored with `mediaStorage` and goes out as the one frame image. It is required: without it the page refuses before anything is spent. Which end it sits at is set per example in `examples.ts` (`frame`, `subjectFrames`): Example 1, the car, starts on it; Example 2 and its forklift end on it; the skater starts on it; any other shot starts on it.
+2. The draft: 480p, the clip's whole seconds, and the drawn movement in words: "Begin exactly at `<<<image_1>>>`" (or "End exactly on `<<<image_1>>>`" at the end), one unbroken shot, the subject, environment and action lines with the guide-only wording taken out (the orange figure, the white mark, the grey placeholder blocks, other media tags), the camera blocks in seconds from the timed prompt (`timedLines`, without the music's hits, since the model hears no track), and "Keep the subject's shape consistent throughout."
+3. The render at 1080p from the draft ID. If a draft comes back with no draft ID, the draft is the result and the page says so.
+
+The guide video and the Character image are not sent, and the cost question says so. Its estimate is the listed rates, 0.066 USD a second at 480p plus 0.246 at 1080p. The two tasks show in Runs as two lines (the draft is named as one); the cost the page reports for the run is their sum. The page watches a run for 90 minutes before it says it is taking long (20 for the other models), and a run left processing is asked for again for three hours after it was sent; Stop and a timeout only end the watching, never the task, and a Stop during the draft sends no render.
+
+**Measured on 14 December 2026** (one draft per scene, one render each, no retries; wall clock from request to result, polls 20 s apart):
+
+| Scene | Frame | Length | Draft | Render | Cost |
+| --- | --- | --- | --- | --- | --- |
+| Flying car | first | 14 s | 103 s, 0.686 USD | 389 s, 2.758 USD | 3.444 USD |
+| Forklift | last | 14 s | 82 s, 0.686 USD | 164 s, 2.758 USD | 3.444 USD |
+| Runner | last | 12 s | 83 s, 0.588 USD | 123 s, 2.364 USD | 2.952 USD |
+| Skater | first | 12 s | 103 s, 0.588 USD | 144 s, 2.364 USD | 2.952 USD |
+
+So drafts took 82 to 103 s and renders 123 to 389 s: about 4 to 8 minutes for a run. These four are the model's published clips in the Gallery ("First try · 1080p"). They are not like for like with the other models, which followed the guide video: here the camera was described in words.
+
+On the page its clip and prompt limits are Kling 4.0's (3 to 30 s, 26,000 characters), it is never offered as the alternative when another model refuses a clip length, and `?kling=<model ID>` in the page's address sends its runs to another model ID.
+
+Source: [Kling 4.5 Preview on Runware](https://runware.ai/docs/models/klingai-video-4-5-preview) and its `schema.json`, read 14 Dec 2026, and the runs above.
+
 ## Sources
 
 - **Kling 4.0:** the launch post gives "native video generation from 3 to 30 seconds" and no fps ([kling.ai/blog/kling-4-ai-video-model](https://kling.ai/blog/kling-4-ai-video-model), 30 Sep 2026). An earlier Kling post with no model version says "1080p/30 fps output" ([kling.ai/blog/fps-motion-intensity-ai-video-quality](https://kling.ai/blog/fps-motion-intensity-ai-video-quality), 5 Dec 2025), so 30 fps is likely but not confirmed for 4.0.

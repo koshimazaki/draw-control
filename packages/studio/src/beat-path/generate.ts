@@ -13,11 +13,37 @@
  * `promptMax`: the longest prompt each takes, characters (Runware's schema; Seedance's own guide says 10,000, below
  * its schema's 50,000, so the guide's is used). `timed`: the time syntax its prompting guide documents (docs/models.md).
  */
+export const isRecordedModel = (id: string) => id === "flux-3.1-video" || id === "happywan";
 export const MODELS = [
   { id: "kling-4", label: "Kling 4.0", seconds: { min: 3, max: 30 }, promptMax: 26_000, timed: "plain" },
+  { id: "kling-4.5-preview", label: "Kling V4.5 Preview", seconds: { min: 3, max: 30 }, promptMax: 26_000, timed: "plain" },
   { id: "seedance-2.5", label: "Seedance 2.5", seconds: { min: 4, max: 30 }, promptMax: 10_000, timed: "brackets" },
   { id: "h3", label: "MiniMax H3", seconds: { min: 4, max: 15 }, promptMax: 7_000, timed: "plain" },
+  { id: "flux-3.1-video", label: "FLUX 3.1 Video", seconds: { min: 5, max: 20 }, promptMax: 32_768, timed: "plain" },
+  { id: "happywan", label: "HappyWan", seconds: { min: 2, max: 45 }, promptMax: 25_000, timed: "plain" },
 ] as const;
+
+/**
+ * Kling V4.5 Preview. It takes no guide video and no reference images (Runware refused Kling 4.0's form at once,
+ * 14 Dec 2026: "Parameter 'inputs.referenceImages' is not supported by this model."). It takes one frame image and
+ * words, so a run is two tasks of the page's own (kling-run.ts): a `draftResolution` draft from the Environment image
+ * as the first or last frame (examples.ts `environmentFrame`) and the drawn movement in words (kling-prompt.ts), then
+ * that draft rendered at `resolution` from its `outputs.draftId`. `usdPerSecond`: the listed rate of each step.
+ * In our runs a draft took 82 to 103 s and a render 123 to 389 s; the page watches for `watchMinutes` before it says
+ * the run is taking long. `?kling=<model ID>` in the page's address sends another ID. Its name on the page,
+ * "Kling V4.5 Preview", is the model's production name (confirmed by Runware, 14 Dec 2026).
+ */
+export const KLING_NEXT = { id: "kling-4.5-preview", to: "klingai:kling-video@4.5-preview", draftResolution: "480p", resolution: "1080p", usdPerSecond: { draft: 0.066, render: 0.246 }, watchMinutes: 90 } as const;
+/** A Runware model ID (source:name@version), bounded: the only form `?kling=` may put on a task. */
+const AIR_ID = /^[a-z0-9][a-z0-9-]{0,40}:[a-z0-9][a-z0-9._-]{0,60}@[a-z0-9][a-z0-9._-]{0,30}$/i;
+/** The model ID Kling V4.5 Preview runs go to: `?kling=` in an address when it reads as a model ID, else the published one. */
+export function klingNextId(search: string): string {
+  const v = (new URLSearchParams(search).get("kling") ?? "").trim();
+  return AIR_ID.test(v) ? v : KLING_NEXT.to;
+}
+export const KLING_NEXT_ID = klingNextId(typeof location === "undefined" ? "" : location.search);
+/** A Kling V4.5 Preview run's listed price, USD: the draft and the render, `seconds` long each. */
+export const klingNextUsd = (seconds: number) => seconds * (KLING_NEXT.usdPerSecond.draft + KLING_NEXT.usdPerSecond.render);
 
 /** A warning when the composed prompt is longer than `model` takes (shown in the cost dialog), else null. */
 export function promptWarning(model: ModelId, prompt: string): string | null {
@@ -30,7 +56,8 @@ export type ModelId = (typeof MODELS)[number]["id"];
 export function clipRefusal(model: ModelId, clip: number): string | null {
   const m = MODELS.find(x => x.id === model)!, { min, max } = m.seconds;
   if (clip >= min && clip <= max) return null;
-  const others = MODELS.filter(x => x.id !== model && clip >= x.seconds.min && clip <= x.seconds.max).map(x => x.label);
+  // A model the page cannot be sure will run (a recorded one, or Kling V4.5 Preview on trial) is never the suggestion.
+  const others = MODELS.filter(x => x.id !== model && !isRecordedModel(x.id) && x.id !== KLING_NEXT.id && clip >= x.seconds.min && clip <= x.seconds.max).map(x => x.label);
   return `${m.label} takes ${min} to ${max} s; this clip is ${clip} s. Set the clip to ${clip > max ? max : min} s in Settings${others.length ? `, or pick ${others.join(" or ")}` : ""}.`;
 }
 
