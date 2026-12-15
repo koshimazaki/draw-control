@@ -151,8 +151,9 @@ export const LAYOUT = `
 </footer>
 </div>
 <section class="page-section" id="gallery" aria-labelledby="galleryTitle">
-  <h2 id="galleryTitle">Gallery</h2>
-  <p class="muted">Each example in one row: its path, its guide, the references, the shot description, and a clip per model, on one playhead with its music.</p>
+  <div class="gallery-heading"><h2 id="galleryTitle">Gallery</h2>
+    <a class="link-act" href="published/four-scene-comparison.mp4" target="_blank" rel="noopener">Play the four-scene comparison ${icon("arrow-up-right")}</a></div>
+  <p class="muted">Play a row to compare the models against the original music. Choose a saved take under each model, or open a clip to hear its own audio. “In cut” marks the take used in the comparison. Saved counts include recovered clips. Earlier attempts may be undocumented.</p>
   <div class="gallery-rows" id="gallerySlot"></div>
 </section>
 <footer class="site-foot">

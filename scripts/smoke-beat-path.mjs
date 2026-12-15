@@ -11,11 +11,13 @@
  * 7. Settings › Setup: save, load back, the guide zip and folder, the user's own track (smoke-beat-path-setup.mjs);
  * 8. the prompt editor and Timed on Examples 1 and 2 (smoke-beat-path-prompt.mjs);
  * 9. A setup saved on Example 3 or 4 (off the page since 15 Nov 2026) loads as Your own, as saved (smoke-beat-path-retired.mjs).
+ * 10. Kling V4.5 Preview: its published clips, a draft then a render from the Environment image, Kling 4.0 unchanged (smoke-beat-path-kling.mjs).
  */
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { unzipSync, strFromU8 } from "fflate";
 import { drumWav } from "./smoke-features.mjs";
+import { smokeLibrary } from "./smoke-beat-path-library.mjs";
 import { smokeBeatPathMap } from "./smoke-beat-path-map.mjs";
 import { smokeBeatPathHunt } from "./smoke-beat-path-hunt.mjs";
 import { smokeBeatPathFallback } from "./smoke-beat-path-fallback.mjs";
@@ -27,6 +29,7 @@ import { smokeBeatPathRefs } from "./smoke-beat-path-refs.mjs";
 import { smokeBeatPathImages } from "./smoke-beat-path-images.mjs";
 import { smokeBeatPathSetup } from "./smoke-beat-path-setup.mjs";
 import { smokeBeatPathPrompt } from "./smoke-beat-path-prompt.mjs";
+import { smokeBeatPathKling } from "./smoke-beat-path-kling.mjs";
 
 
 export async function smokeBeatPath(browser, base, { fail, OUT, SHOTS }) {
@@ -292,6 +295,7 @@ export async function smokeBeatPath(browser, base, { fail, OUT, SHOTS }) {
   if (errors.length) fail(`Draw Control page errors: ${errors.join(" | ")}`);
   await page.close();
   await smokeBeatPathPrompt(browser, base, { fail });
+  await smokeLibrary(browser, base);
   await smokeBeatPathMap(browser, base, { fail, SHOTS });
   await smokeBeatPathHunt(browser, base, { fail });
   await smokeBeatPathFollow(browser, base, { fail, SHOTS });
@@ -302,6 +306,7 @@ export async function smokeBeatPath(browser, base, { fail, OUT, SHOTS }) {
   await smokeBeatPathSetup(browser, base, { fail, OUT });
   await smokeBeatPathRetired(browser, base, { fail, OUT, SHOTS });
   await smokeBeatPathFallback(browser, base, { fail });
+  await smokeBeatPathKling(browser, base, { fail });
 }
 
 /** Export (a WAV of the window, within a frame), Slice (the track becomes the window), and the WAV loaded back with Your track. */

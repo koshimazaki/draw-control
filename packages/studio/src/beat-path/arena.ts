@@ -5,7 +5,8 @@
  * works (the key slot shows a placeholder, Generate says what is missing).
  *
  * A local fake provider (on in dev, or `?fake=1`) answers the API's three task types with
- * the guide itself as the "result", so the layout can be judged with no key and no paid call.
+ * the guide itself as the "result", so the layout can be judged with no key and no paid call. A
+ * Kling V4.5 Preview draft (480p, frame images) answers with a draft ID, so the render step runs too.
  */
 export type ArenaModel = { key: string; name: string; line: string };
 export type ArenaResult = { videoURL: string; costUsd: number | null; modelRan: string | null; notes: string[]; record: unknown; estimate?: { usd?: number } };
@@ -51,20 +52,25 @@ export function loadArena(): Promise<ArenaModule | null> {
 /** The fake provider: mediaStorage, videoInference, imageInference and getResponse answered locally; `result` is the clip it "returns", `image` the still. Never touches the network. */
 export function fakeFetch(result: () => string, image: () => string = result) {
   let n = 0, polls = 0;
-  const kinds = new Map<string, string>();
+  const kinds = new Map<string, string>(), drafts = new Set<string>();
   return async (url: string, init: { body: string }) => {
     if (new URL(url).host !== "api.runware.ai") throw new Error("the fake provider only answers api.runware.ai");
-    const tasks = JSON.parse(init.body) as { taskType: string; taskUUID: string }[];
+    const tasks = JSON.parse(init.body) as { taskType: string; taskUUID: string; resolution?: string; inputs?: { frameImages?: unknown } }[];
     // What the page would have sent, kept for the smoke checks (local only; nothing leaves the page).
     ((globalThis as { __fakeTasks?: unknown[] }).__fakeTasks ??= []).push(...tasks.filter(t => t.taskType !== "getResponse"));
     const data = tasks.map(t => {
       if (t.taskType === "mediaStorage") return { taskType: "mediaStorage", taskUUID: t.taskUUID, mediaUUID: `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}` };
-      if (t.taskType === "videoInference" || t.taskType === "imageInference") { kinds.set(t.taskUUID, t.taskType); return { taskType: t.taskType, taskUUID: t.taskUUID }; }
+      if (t.taskType === "videoInference" || t.taskType === "imageInference") {
+        kinds.set(t.taskUUID, t.taskType);
+        // A 480p task from frame images is a Kling V4.5 Preview draft: its result carries a draft ID, as Runware's does (kling-run.ts).
+        if (t.resolution === "480p" && t.inputs?.frameImages) drafts.add(t.taskUUID);
+        return { taskType: t.taskType, taskUUID: t.taskUUID };
+      }
       if (t.taskType === "getResponse") {
         if (++polls % 2) return { taskUUID: t.taskUUID, status: "processing", progress: 50 };
         return kinds.get(t.taskUUID) === "imageInference"
           ? { taskType: "imageInference", taskUUID: t.taskUUID, status: "success", imageURL: image(), cost: 0 }
-          : { taskType: "videoInference", taskUUID: t.taskUUID, status: "success", videoURL: result(), cost: 0 };
+          : { taskType: "videoInference", taskUUID: t.taskUUID, status: "success", videoURL: result(), cost: 0, ...(drafts.has(t.taskUUID) ? { outputs: { draftId: `fake-draft-${t.taskUUID.slice(0, 8)}` } } : {}) };
       }
       return { taskUUID: t.taskUUID };
     });

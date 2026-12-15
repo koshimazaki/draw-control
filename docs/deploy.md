@@ -37,7 +37,7 @@ builds Draw Control alone, serves `dist-beat-path/` as plain files from `/some/s
 
 ## Published clips
 
-A visitor without a Runware key still sees real model outputs in the Gallery: each example's model tiles are filled from `packages/studio/public/published/index.json`, which ships with the build. A visitor's own run for the same example and model replaces the published clip in their browser. The list is empty until clips are added; a missing list, a bad entry or a clip that fails to load shows "No clip yet".
+A visitor without a Runware key still sees real model outputs in the Gallery: each example's model tiles are filled from `packages/studio/public/published/index.json`, which ships with the build. The take selector includes a visitor’s own run and the saved clips for that subject and model. An empty slot shows “No clip yet”. A loading error keeps the entry available with a retry button.
 
 ```json
 {
@@ -50,7 +50,7 @@ A visitor without a Runware key still sees real model outputs in the Gallery: ea
 }
 ```
 
-Keys are example ids (`flyer`, `runner`; `car` and `drone` left the page with Examples 3 and 4 on 15 Nov 2026, and an entry under them is dropped) and model ids (`kling-4`, `seedance-2.5`, `h3`). `url` is an http(s) link (Cloudflare R2, say) or a path relative to the page; `costUsd` and `seconds` (the clip's length) are optional. To add one:
+Keys are example ids (`flyer`, `runner`; `car` and `drone` left the page with Examples 3 and 4 on 15 Nov 2026, and an entry under them is dropped) and model ids (`kling-4`, `seedance-2.5`, `h3`, `flux-3.1-video`, `happywan`). The FLUX and HappyWan entries are recorded comparisons. Their model-picker button opens the recorded output and its submitted prompt. The gallery’s “Play with clip audio” link plays the selected take with its returned audio. `url` is an http(s) link (Cloudflare R2, say) or a path relative to the page; `costUsd` and `seconds` (the clip's length) are optional. To add one:
 
 ```bash
 npm run publish:clip -- flyer kling-4 ~/Downloads/take.mp4 --prompt "…" --cost 0.42 --seconds 8   # copies to public/published/flyer-kling-4.mp4
@@ -77,7 +77,7 @@ The list can also name the reference images an example was made with. They load 
 }
 ```
 
-**One guide, another subject.** A model's entry can be a list of clips. A clip with a `subject` (and, if you like, its own `refs` and its three `shot` lines) gets its own row in the Gallery, under the example's row: the same path and guide, with that subject's images, shot description and clip. In the editor, choosing the model again moves to its next published clip, and a subject row's "Load into the editor" opens the example with that clip beside the preview.
+**One guide, another subject.** A model's entry can be a list of clips. A clip with a `subject` (and, if you like, its own `refs` and its three `shot` lines) gets its own row in the Gallery, under the example's row: the same path and guide, with that subject's images, shot description and clip. Loading a gallery row opens a workspace for that subject and starts playback from the guide’s beginning. Each model opens the take selected in that row, defaulting to its “in cut” take. Clicking the active model again cycles only that subject’s takes. The street subjects share a guide and soundtrack and keep their own editor edits, images and results. The Example 2 button returns to the most recently opened street subject.
 
 ```json
 "seedance-2.5": [
@@ -88,7 +88,9 @@ The list can also name the reference images an example was made with. They load 
 
 While a clip loads, the pane beside the preview shows the page's spinner and "Loading the clip…".
 
-Reference images are added by hand: name each one in `index.json`, as a link (the shipped ones sit on Cloudflare R2) or as a file in `packages/studio/public/published/`. The page reads an image as a file to put it in a drop, so a link on another origin must allow cross-site reads (on R2: a CORS rule for `GET` on the bucket); without it the image still shows in the Gallery and the drop stays empty. The same rule lets a visitor use a frame of a published clip as a reference (the Gallery's "Use as reference", or a drag onto a drop): the page reads that frame from a second copy of the clip opened in CORS mode, and without the rule it says the image cannot be read. `npm run publish:clip` keeps the images when it writes a clip.
+Reference images are added by hand: name each one in `index.json`, as a link or as a file in `packages/studio/public/published/`. The page reads an image as a file to put it in a drop, so a link on another origin must allow cross-site reads (on R2: a CORS rule for `GET` on the bucket); without it the image still shows in the Gallery and the drop stays empty. The same rule lets a visitor use a frame of a published clip as a reference (the Gallery's "Use as reference", or a drag onto a drop): the page reads that frame from a second copy of the clip opened in CORS mode, and without the rule it says the image cannot be read. `npm run publish:clip` keeps the images when it writes a clip.
+
+The flying-car and street gallery rows play their archived `published/flyer-guide.mp4` and `published/runner-guide.mp4` respectively. Their matching gallery WAVs contain decoded guide audio and trailing silence so a 14-second street take plays to its end. Each model tile lists the saved takes for its subject. The individual clip link plays its own soundtrack. Relative poster URLs reserve a frame while the video loads.
 
 ## Your own music
 

@@ -10,6 +10,7 @@ import { hitBands, lockHits } from "@motion-studio/core/internal";
 import { blockAt, everyBeats, movesOnHits, parseMoves, splitBlockAt } from "./lane-cuts";
 import { exportBundle } from "../export/bundle";
 import { download } from "../shared/download";
+import { guideSlot } from "./library-slot";
 import { DEFAULT_CAMERA_PATH } from "./examples";
 import { removeAt, splitAt, type LaneView, type MenuField, type MenuItem } from "./lanes";
 import type { Page } from "./page";
@@ -76,7 +77,7 @@ export function bindActions(p: Page) {
       const on = b.dataset.value === String(value);
       b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on));
     });
-    pick("tool", p.tool); pick("view", p.view); pick("pen", p.pen); pick("example", p.slot);
+    pick("tool", p.tool); pick("view", p.view); pick("pen", p.pen); pick("example", guideSlot(p.slot));
     $<HTMLSelectElement>("scenery").value = s.scenery;
     input("sightPasses").checked = s.sight === "passes";
     $<HTMLSelectElement>("figureShape").value = s.figure.shape;
@@ -133,7 +134,7 @@ export function bindActions(p: Page) {
     if (name === "tool") return p.setTool(v as "subject" | "camera");
     if (name === "view") return p.setView(v as "top" | "side");
     if (name === "pen") return p.setPen(v as "edit" | "draw");
-    if (name === "example") return void p.switchSlot(v);
+    if (name === "example") return void p.reopenExample(v);
   }));
   // Clip length: the fader's readout follows the drag; the lanes refit when it settles (one undo step).
   bindFader($("clipFader"), v => { setFader($("clipFader"), v); $("clipOut").textContent = clipLabel(v); }, v => {

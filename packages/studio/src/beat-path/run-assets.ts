@@ -7,6 +7,7 @@
  * visit while the link may still work. Only the runs in the log keep their files; the copies of
  * runs dropped from it are deleted.
  */
+import { guideSlot, slotSubject } from "./library-slot";
 import type { RunEntry, RunLog } from "./run-log";
 import { download as saveFile } from "../shared/download";
 import { results } from "./result-fetch";
@@ -94,7 +95,8 @@ export function fileName(e: RunEntry, type: string) {
   const ext = type.includes("png") ? "png" : type.includes("jpeg") ? "jpg" : type.includes("webp") ? "webp" : e.kind === "video" ? "mp4" : "png";
   const d = new Date(e.at), two = (n: number) => String(n).padStart(2, "0");
   const when = `${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}`;   // local time, as the list shows
-  const where = e.slot === "own" ? "own" : `ex${Number(e.slot) + 1}`;
+  const subject = slotSubject(e.slot)?.replace(/[^a-z0-9]+/gi, "-");
+  const where = e.slot === "own" ? "own" : `ex${Number(guideSlot(e.slot)) + 1}${subject ? "-" + subject : ""}`;
   return `draw-control-${where}-${e.model.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${when}.${ext}`;
 }
 
