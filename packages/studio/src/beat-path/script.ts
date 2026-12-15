@@ -68,7 +68,7 @@ export type BeatPathState = {
   /** Where the clip starts in a longer track (seconds; beat 0 sits there). Absent: the track's first beat. */
   slice?: number;
   /** The figure's colours (body, head), "#rrggbb". */
-  figure: { shape: "glider" | "car" | "flyer" | "runner"; body: string; head: string };
+  figure: { shape: "glider" | "car" | "flyer" | "pod" | "bare" | "runner"; body: string; head: string };
   /** The scenery around the path: none, the seeded scatter, a street of buildings, a city grid. */
   scenery: "none" | "scatter" | "street" | "city";
   /** "clear": nothing crosses the camera's line of sight; "passes": blocks may cross it briefly. */

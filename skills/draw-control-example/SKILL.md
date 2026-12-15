@@ -86,7 +86,7 @@ ms describe out/x/base.json --analysis out/x/m.json  # "Onsets in beats": kicks,
 
 ```
 landmarks: on seed 7
-figure: shape flyer body #ff6a13 head #ffb27a      # glider | car | flyer | runner
+figure: shape flyer body #ff6a13 head #ffb27a      # glider | car | flyer | pod | bare | runner
 scenery: street                                    # NEVER "none" when you place boxes
 box: -10 2.5 2 2 3.2                               # x z width depth height (metres)
 ```

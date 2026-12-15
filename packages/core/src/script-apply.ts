@@ -42,7 +42,7 @@ const SETTING = /^(rig|landmarks|muted|sensitivity|markers|slice|figure|scenery|
 /** The words for added hits in a "markers:" line, and their bands. */
 const MARKER_WORDS = { kick: "low", snare: "mid", hat: "high" } as const;
 /** The script's settings lines; a script without one leaves the setting as it was. */
-export type ScriptSettings = { rig?: ScriptRig; slice?: number; markers?: { band: "low" | "mid" | "high"; seconds: number }[]; boxes?: { x: number; z: number; w: number; d: number; h: number; yaw?: number }[]; sight?: "clear" | "passes"; landmarks?: { on: boolean; seed?: number }; muted?: number[]; sensitivity?: number; figure?: { shape?: "car" | "flyer" | "runner"; body: string; head: string }; scenery?: "none" | "scatter" | "street" | "city"; shot?: Partial<Record<"subject" | "environment" | "action" | "legend", string>> };
+export type ScriptSettings = { rig?: ScriptRig; slice?: number; markers?: { band: "low" | "mid" | "high"; seconds: number }[]; boxes?: { x: number; z: number; w: number; d: number; h: number; yaw?: number }[]; sight?: "clear" | "passes"; landmarks?: { on: boolean; seed?: number }; muted?: number[]; sensitivity?: number; figure?: { shape?: "car" | "flyer" | "pod" | "bare" | "runner"; body: string; head: string }; scenery?: "none" | "scatter" | "street" | "city"; shot?: Partial<Record<"subject" | "environment" | "action" | "legend", string>> };
 export function parseSettings(script: string): ScriptSettings {
   const out: ScriptSettings = {};
   script.split(/\r?\n/).forEach((raw, i) => {
@@ -66,8 +66,8 @@ export function parseSettings(script: string): ScriptSettings {
     }
     if (/^figure\s*:/i.test(text)) {
       // Colours carry "#", so this line is read before comments are stripped.
-      const m = /^figure\s*:\s*(?:shape\s+(glider|car|flyer|runner)\s*)?(?:body\s+(#[0-9a-f]{6}))?(?:\s+head\s+(#[0-9a-f]{6}))?\s*$/i.exec(raw.trim());
-      if (!m || (!m[1] && !m[2])) throw new RecipeError(`script line ${i + 1}: figure reads "figure: shape car body #e8632a head #f2a35e" (shape: glider, car, flyer, runner)`);
+      const m = /^figure\s*:\s*(?:shape\s+(glider|car|flyer|pod|bare|runner)\s*)?(?:body\s+(#[0-9a-f]{6}))?(?:\s+head\s+(#[0-9a-f]{6}))?\s*$/i.exec(raw.trim());
+      if (!m || (!m[1] && !m[2])) throw new RecipeError(`script line ${i + 1}: figure reads "figure: shape car body #e8632a head #f2a35e" (shape: glider, car, flyer, pod, bare, runner)`);
       const body = (m[2] ?? "#ff6a13").toLowerCase();
       out.figure = { ...(m[1] && m[1].toLowerCase() !== "glider" ? { shape: m[1].toLowerCase() as "car" } : {}), body, head: (m[3] ?? body).toLowerCase() };
       return;

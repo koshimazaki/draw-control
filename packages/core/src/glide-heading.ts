@@ -23,7 +23,7 @@ import type { FigureShape, Recipe, RootPoint } from "./recipe";
 import { pathBeatAt, sampleRootPath, travelRange } from "./root-travel";
 
 /** How far each glider shape leans into a turn: radians of bank per radian a second of turning, and the most it leans. */
-export const BANK: Record<FigureShape, readonly [number, number]> = { flyer: [0.45, 0.65], car: [0.05, 0.08], runner: [0.12, 0.2], glider: [0, 0] };
+export const BANK: Record<FigureShape, readonly [number, number]> = { flyer: [0.45, 0.65], pod: [0.45, 0.65], bare: [0.45, 0.65], car: [0.05, 0.08], runner: [0.12, 0.2], glider: [0, 0] };
 /**
  * The heading's window: seconds of the path's time its yaw is averaged over. Wider turns a
  * hard corner more gently but points the nose further inside the curve (at 0.5 s up to ~13°
