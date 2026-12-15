@@ -25,8 +25,8 @@ examples/bundles/
 !assets/characters/AnimationLibrary.glb
 # the user's own Mixamo clips: never committed (not redistributable)
 assets-local/
-# published model clips ship with the Beat Path build (npm run publish:clip, docs/deploy.md)
-!packages/studio/public/published/*.mp4
+# the gallery's videos are on Cloudflare R2 (docs/deploy.md); only its two guide soundtracks ship here
+!packages/studio/public/published/*-gallery.wav
 
 # Example 1's music ships (the owner's track, glitchcandies, made with Suno, used with permission)
 !packages/studio/public/tracks/neon-rain-loop.mp3

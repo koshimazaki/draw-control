@@ -25,7 +25,7 @@ import { icon } from "./ui/icons";
 import type { Ref } from "./ref-store";
 import { corsVideoFrame, readableVideo, videoFrame, type RefGetter } from "./page-refs";
 import { applyStep, followStep, playLocal } from "./result-sync";
-import { loadPublishedAll, mainClips, refsFor, subjectRows, type Published, type PublishedRun } from "./published";
+import { CLIP_HOST, loadPublishedAll, mainClips, refsFor, subjectRows, type Published, type PublishedRun } from "./published";
 
 /** A run added to the gallery: a clip (video), or a still made for a reference (image, with its cost and the drop it was for). */
 export type Run = { slot: string; model: string; modelName: string; url: string; prompt: string; kind?: "video" | "image"; costUsd?: number | null; for?: "character" | "environment"; blob?: Blob | null };
@@ -208,7 +208,7 @@ export function bindGallery(opts: {
   // These are the archived guides sent to the models. Their embedded tracks keep the original audio offsets.
   for (const [i, example] of EXAMPLES.entries()) {
     if (example.id === "flyer" || example.id === "runner") {
-      const guide = `published/${example.id}-guide.mp4`;
+      const guide = `${CLIP_HOST}${example.id}-guide.mp4`;
       media.set(i, { guide, audio: `published/${example.id}-gallery.wav` });
     }
   }

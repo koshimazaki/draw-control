@@ -57,7 +57,7 @@ npm run publish:clip -- flyer kling-4 ~/Downloads/take.mp4 --prompt "…" --cost
 npm run publish:clip -- car h3 https://clips.example.com/car-h3.mp4 --prompt "…"                 # writes the entry only
 ```
 
-The script refuses unknown example or model ids and only ever writes inside `public/published/`. It takes `.mp4` and `.webm` only (what every browser plays) and keeps one file per tile: publishing a tile again under another extension, or as a URL, removes the old copy. Cloudflare Pages refuses the whole deployment when any file is over 25 MiB, so the script refuses a larger local file before copying it: host that one on R2 and publish its URL instead (`--force` copies it anyway). Published clips stream from their link; they are not downloaded whole when the page opens. Commit `index.json` and any copied clip (`*.mp4` is allowed in that folder only). Run `npm run static-check` after adding a local clip: a listed file that is missing fails it.
+The script refuses unknown example or model ids and only ever writes inside `public/published/`. It takes `.mp4` and `.webm` only (what every browser plays) and keeps one file per tile: publishing a tile again under another extension, or as a URL, removes the old copy. Cloudflare Pages refuses the whole deployment when any file is over 25 MiB, so the script refuses a larger local file before copying it: host that one on R2 and publish its URL instead (`--force` copies it anyway). Published clips stream from their link; they are not downloaded whole when the page opens. The gallery's own videos are on Cloudflare R2 (`CLIP_HOST` in `published.ts`) and videos are ignored by Git: upload a new clip there, put its URL in `index.json`, and commit `index.json` and the poster. Run `npm run static-check` after adding a local clip: a listed file that is missing fails it.
 
 ### In the editor, and reference images
 
@@ -90,7 +90,7 @@ While a clip loads, the pane beside the preview shows the page's spinner and "Lo
 
 Reference images are added by hand: name each one in `index.json`, as a link or as a file in `packages/studio/public/published/`. The page reads an image as a file to put it in a drop, so a link on another origin must allow cross-site reads (on R2: a CORS rule for `GET` on the bucket); without it the image still shows in the Gallery and the drop stays empty. The same rule lets a visitor use a frame of a published clip as a reference (the Gallery's "Use as reference", or a drag onto a drop): the page reads that frame from a second copy of the clip opened in CORS mode, and without the rule it says the image cannot be read. `npm run publish:clip` keeps the images when it writes a clip.
 
-The flying-car and street gallery rows play their archived `published/flyer-guide.mp4` and `published/runner-guide.mp4` respectively. Their matching gallery WAVs contain decoded guide audio and trailing silence so a 14-second street take plays to its end. Each model tile lists the saved takes for its subject. The individual clip link plays its own soundtrack. Relative poster URLs reserve a frame while the video loads.
+The flying-car and street gallery rows play their archived guides, `flyer-guide.mp4` and `runner-guide.mp4` on R2, respectively. Their matching gallery WAVs contain decoded guide audio and trailing silence so a 14-second street take plays to its end. Each model tile lists the saved takes for its subject. The individual clip link plays its own soundtrack. Relative poster URLs reserve a frame while the video loads.
 
 ## Your own music
 

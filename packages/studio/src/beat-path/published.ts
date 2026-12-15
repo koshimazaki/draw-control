@@ -23,6 +23,8 @@
 
 /** Where the list sits, relative to the page. */
 export const PUBLISHED_INDEX = "published/index.json";
+/** Where the gallery's own videos live: too heavy for the repository (373 MB), so on Cloudflare R2, readable from any origin. */
+export const CLIP_HOST = "https://pub-a43ab278435c48f28b76e8ecc0307ccd.r2.dev/draw-control/takes/";
 
 /** The three lines of a shot description (a subject's own, for a clip made with another subject on the same guide). */
 export type PublishedShot = { subject: string; environment: string; action: string };
